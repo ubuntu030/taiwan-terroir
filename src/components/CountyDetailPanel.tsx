@@ -2,12 +2,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
+  History,
   Lock,
   LockOpen,
   MapPin,
   Shuffle,
   Sparkles,
 } from 'lucide-react';
+import {
+  getCountyHistoricalLineage,
+  type HistoricalEraId,
+} from '../data/historicalEras';
 import { TAIWAN_COUNTIES, type CountyProfile } from '../data/taiwanCounties';
 import { SpecialtyIcon } from './SpecialtyIcon';
 import { StampBadge } from './StampBadge';
@@ -21,6 +26,7 @@ interface CountyDetailPanelProps {
   onHoverCounty: (countyId: string | null) => void;
   onRandomExplore: () => void;
   onStepCounty: (direction: 'prev' | 'next') => void;
+  onJumpToHistoricalEra: (eraId: HistoricalEraId, regionId: string) => void;
 }
 
 const FEATURED_PICKS = ['taipei', 'tainan', 'hualien', 'kinmen'];
@@ -42,10 +48,13 @@ export function CountyDetailPanel({
   onHoverCounty,
   onRandomExplore,
   onStepCounty,
+  onJumpToHistoricalEra,
 }: CountyDetailPanelProps) {
   const featuredCounties = FEATURED_PICKS.map((id) =>
     TAIWAN_COUNTIES.find((c) => c.id === id)
   ).filter((c): c is CountyProfile => Boolean(c));
+
+  const historicalLineage = activeCounty ? getCountyHistoricalLineage(activeCounty.id) : [];
 
   return (
     <aside
@@ -209,6 +218,33 @@ export function CountyDetailPanel({
                 ))}
               </div>
             </div>
+
+            {/* Historical Lineage Time-Travel Strip */}
+            {historicalLineage.length > 0 && (
+              <div className="mt-5 border-t border-[#DDD4C4] pt-4">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <History className="h-3.5 w-3.5 text-[#C85A32]" aria-hidden="true" />
+                    <h3 className="font-serif-editorial text-xs font-bold tracking-[0.06em] text-[#1D2A23]">
+                      歷代疆域演變脈絡（點選穿越看歷史地圖）
+                    </h3>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {historicalLineage.map((item) => (
+                    <button
+                      key={`${item.eraId}-${item.regionId}`}
+                      type="button"
+                      onClick={() => onJumpToHistoricalEra(item.eraId, item.regionId)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DDD4C4] bg-[#F7F3EB]/85 px-2.5 py-1 text-[11px] text-[#1D2A23] transition-colors hover:border-[#C85A32] hover:bg-[#FCF9F3]"
+                    >
+                      <span className="font-semibold text-[#C85A32]">{item.eraShortLabel}</span>
+                      <span className="text-[#546258]">{item.regionName}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </motion.div>
         ) : (
           <motion.div
