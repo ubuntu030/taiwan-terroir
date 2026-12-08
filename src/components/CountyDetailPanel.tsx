@@ -2,10 +2,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
+  Feather,
   History,
   Lock,
   LockOpen,
   MapPin,
+  Maximize2,
   Shuffle,
   Sparkles,
 } from 'lucide-react';
@@ -13,6 +15,13 @@ import {
   getCountyHistoricalLineage,
   type HistoricalEraId,
 } from '../data/historicalEras';
+import {
+  ARCHIVE_IMAGE_MAP,
+  COUNTY_INDIGENOUS_PROFILES,
+  getArchiveImageSrc,
+  getCountyIndigenousImages,
+  type IndigenousArchiveImage,
+} from '../data/indigenousHistory';
 import { TAIWAN_COUNTIES, type CountyProfile } from '../data/taiwanCounties';
 import { SpecialtyIcon } from './SpecialtyIcon';
 import { StampBadge } from './StampBadge';
@@ -27,6 +36,7 @@ interface CountyDetailPanelProps {
   onRandomExplore: () => void;
   onStepCounty: (direction: 'prev' | 'next') => void;
   onJumpToHistoricalEra: (eraId: HistoricalEraId, regionId: string) => void;
+  onOpenLightbox: (imageId: string, contextImages: IndigenousArchiveImage[]) => void;
 }
 
 const FEATURED_PICKS = ['taipei', 'tainan', 'hualien', 'kinmen'];
@@ -49,12 +59,23 @@ export function CountyDetailPanel({
   onRandomExplore,
   onStepCounty,
   onJumpToHistoricalEra,
+  onOpenLightbox,
 }: CountyDetailPanelProps) {
   const featuredCounties = FEATURED_PICKS.map((id) =>
     TAIWAN_COUNTIES.find((c) => c.id === id)
   ).filter((c): c is CountyProfile => Boolean(c));
 
   const historicalLineage = activeCounty ? getCountyHistoricalLineage(activeCounty.id) : [];
+  const indigenousProfile = activeCounty ? COUNTY_INDIGENOUS_PROFILES[activeCounty.id] : undefined;
+  const countyArchiveImages = activeCounty
+    ? (() => {
+        const direct = getCountyIndigenousImages(activeCounty.id);
+        if (direct.length > 0) return direct;
+        return (indigenousProfile?.featuredImageIds ?? [])
+          .map((id) => ARCHIVE_IMAGE_MAP[id])
+          .filter((img): img is IndigenousArchiveImage => Boolean(img));
+      })()
+    : [];
 
   return (
     <aside
@@ -218,6 +239,81 @@ export function CountyDetailPanel({
                 ))}
               </div>
             </div>
+
+            {/* Indigenous Traditional Territory & Terroir */}
+            {indigenousProfile && (
+              <div className="mt-5 rounded-xl border border-[#8B3E2F]/30 bg-[#F7F3EB]/85 p-4">
+                <div className="flex items-center gap-1.5">
+                  <Feather className="h-3.5 w-3.5 text-[#8B3E2F]" aria-hidden="true" />
+                  <h3 className="font-serif-editorial text-sm font-bold text-[#1D2A23]">
+                    原住民族傳統領域與原鄉風物
+                  </h3>
+                </div>
+
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {indigenousProfile.peoples.map((p) => (
+                    <span
+                      key={p}
+                      className="rounded-md border border-[#8B3E2F]/25 bg-[#FCF9F3] px-2 py-0.5 text-[11px] font-medium text-[#8B3E2F]"
+                    >
+                      {p}
+                    </span>
+                  ))}
+                </div>
+
+                <p className="mt-2 font-serif-editorial text-xs font-bold text-[#234E3F]">
+                  {indigenousProfile.heritageHeadline}
+                </p>
+
+                <p className="mt-1.5 text-xs leading-[1.75] text-[#546258]">
+                  {indigenousProfile.culturalMemory}
+                </p>
+
+                {indigenousProfile.terroirItems.map((item) => (
+                  <div
+                    key={item.name}
+                    className="mt-2.5 rounded-lg border border-[#DDD4C4] bg-[#FCF9F3] px-3 py-2 text-[11px]"
+                  >
+                    <div className="font-semibold text-[#1D2A23]">{item.name}</div>
+                    <p className="mt-0.5 leading-relaxed text-[#546258]">{item.note}</p>
+                  </div>
+                ))}
+
+                {countyArchiveImages.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {countyArchiveImages.slice(0, 2).map((img) => (
+                      <button
+                        key={img.id}
+                        type="button"
+                        onClick={() => onOpenLightbox(img.id, countyArchiveImages)}
+                        className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[#DDD4C4] bg-[#FCF9F3] p-2 text-left transition-colors hover:border-[#234E3F]"
+                      >
+                        <img
+                          src={getArchiveImageSrc(img)}
+                          alt={img.title}
+                          loading="lazy"
+                          className="h-14 w-18 shrink-0 rounded-lg border border-[#DDD4C4] object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <span className="font-display-en font-semibold text-[#C85A32]">
+                              {img.year}
+                            </span>
+                            <span className="inline-flex items-center gap-0.5 text-[#234E3F] group-hover:text-[#C85A32]">
+                              <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                              <span>歷史圖卡</span>
+                            </span>
+                          </div>
+                          <div className="mt-0.5 font-serif-editorial text-xs font-bold text-[#1D2A23] line-clamp-1">
+                            {img.title}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Historical Lineage Time-Travel Strip */}
             {historicalLineage.length > 0 && (

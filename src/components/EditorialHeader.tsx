@@ -40,7 +40,7 @@ export function EditorialHeader({
             <span>台灣歷史疆域 × 二十二縣市風土特產誌</span>
             <span className="hidden text-[#DDD4C4] sm:inline">|</span>
             <span className="hidden text-[#234E3F] sm:inline">
-              6 大歷史時期 · {totalCount} 縣市 · 88 項風物精選
+              7 大歷史時期 · 原住民族跨時代圖文典藏 · {totalCount} 縣市風物
             </span>
           </div>
         </div>
@@ -58,7 +58,7 @@ export function EditorialHeader({
             </div>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#546258] sm:text-[15px]">
               {isModern
-                ? '游標輕移至島嶼各縣市，看行政區輪廓上浮綻放，細讀山海地形、風土標語與在地世代傳承的代表特產；或切換時光軸回溯明清、日治歷史輿圖。'
+                ? '游標輕移至島嶼各縣市，看行政區輪廓上浮綻放，細讀山海地形、風土標語與在地世代傳承的代表特產；或切換時光軸回溯南島源流、明清與日治歷史輿圖。'
                 : `${currentEra?.label}（${currentEra?.years}）：${currentEra?.subtitle}。滑鼠移過地圖轄區可上浮放大並查閱當代治所、物產與可追溯古地圖文獻。`}
             </p>
           </div>
@@ -79,7 +79,7 @@ export function EditorialHeader({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  placeholder="搜尋縣市或特產（如：烏龍、芒果、木雕）"
+                  placeholder="搜尋縣市、特產或族群（如：烏龍、西拉雅、泰雅、飛魚）"
                   className="w-full rounded-full border border-[#DDD4C4] bg-[#F7F3EB]/80 py-2.5 pr-9 pl-10 text-sm text-[#1D2A23] placeholder:text-[#546258]/70 transition-colors duration-200 focus:border-[#234E3F] focus:bg-[#FCF9F3]"
                 />
                 {searchQuery && (

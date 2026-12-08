@@ -13,6 +13,7 @@ import {
   type HistoricalEraId,
   type HistoricalRegion,
 } from '../data/historicalEras';
+import { AUSTRONESIAN_PRECOMPUTED_SHAPES } from '../data/austronesianShapes';
 
 interface CountyProperties {
   COUNTYID: string;
@@ -75,6 +76,27 @@ function buildHistoricalShapes(): Record<HistoricalEraId, HistoricalRegionShape[
   const result = {} as Record<HistoricalEraId, HistoricalRegionShape[]>;
 
   for (const era of HISTORICAL_ERAS) {
+    if (era.id === 'austronesian') {
+      const shapes: HistoricalRegionShape[] = era.regions.map((region) => {
+        const pre = AUSTRONESIAN_PRECOMPUTED_SHAPES[region.id];
+        if (!pre) {
+          throw new Error(`Missing precomputed shape for Austronesian region "${region.id}"`);
+        }
+        return {
+          region,
+          pathD: pre.pathD,
+          centroid: pre.centroid,
+          bounds: pre.bounds,
+          bboxCenter: pre.bboxCenter,
+          area: pre.area,
+          hoverScale: pre.hoverScale,
+          insetHitAreas: pre.insetHitAreas,
+        };
+      });
+      result[era.id] = shapes;
+      continue;
+    }
+
     const shapes: HistoricalRegionShape[] = [];
 
     for (const region of era.regions) {
@@ -141,6 +163,29 @@ function buildHistoricalShapes(): Record<HistoricalEraId, HistoricalRegionShape[
 export const HISTORICAL_MAP_SHAPES = buildHistoricalShapes();
 
 export const ERA_CARTOGRAPHIC_LINES: Record<HistoricalEraId, EraCartographicLine[]> = {
+  austronesian: [
+    {
+      d: 'M 45 67 Q 180 12 345 31',
+      stroke: '#5B676D',
+      strokeWidth: 1.25,
+      dashArray: '3 3',
+      label: '閩海—北臺史前航路',
+    },
+    {
+      d: 'M 377 231 Q 398 390 369 571',
+      stroke: '#1E6173',
+      strokeWidth: 1.5,
+      dashArray: '5 3',
+      label: '黑潮與台灣玉東岸航線',
+    },
+    {
+      d: 'M 298 448 Q 332 520 369 571',
+      stroke: '#2B6258',
+      strokeWidth: 1.25,
+      dashArray: '3 3',
+      label: '東臺灣—南島海域連通',
+    },
+  ],
   'dutch-spanish': [
     {
       d: 'M 14 345 Q 78 380 144 392',

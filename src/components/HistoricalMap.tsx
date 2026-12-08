@@ -1,7 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock, ScrollText } from 'lucide-react';
+import { Eye, EyeOff, Lock, ScrollText, Sparkles } from 'lucide-react';
 import type { HistoricalEraProfile } from '../data/historicalEras';
+import {
+  INDIGENOUS_MAP_LAYERS,
+  type IndigenousMapMarker,
+} from '../data/indigenousHistory';
 import {
   ERA_CARTOGRAPHIC_LINES,
   HISTORICAL_MAP_SHAPES,
@@ -22,7 +26,9 @@ interface HistoricalMapProps {
   lockedRegionId: string | null;
   onHoverRegion: (regionId: string | null) => void;
   onToggleLockRegion: (regionId: string) => void;
+  onSelectRegion: (regionId: string) => void;
   onClearLock: () => void;
+  onHighlightImage?: (imageId: string | null) => void;
 }
 
 const INSET_LABELS: Record<string, { label: string; x: number; y: number }> = {
@@ -37,10 +43,19 @@ export function HistoricalMap({
   lockedRegionId,
   onHoverRegion,
   onToggleLockRegion,
+  onSelectRegion,
   onClearLock,
+  onHighlightImage,
 }: HistoricalMapProps) {
+  const [showIndigenousLayer, setShowIndigenousLayer] = useState(true);
+  const [hoveredMarker, setHoveredMarker] = useState<IndigenousMapMarker | null>(null);
+
   const shapes = HISTORICAL_MAP_SHAPES[era.id];
   const overlayLines = ERA_CARTOGRAPHIC_LINES[era.id];
+  const indigenousLayer = INDIGENOUS_MAP_LAYERS[era.id];
+  const hasToggleableIndigenousLayer =
+    era.id !== 'austronesian' &&
+    (indigenousLayer.markers.length > 0 || indigenousLayer.lines.length > 0);
 
   const orderedShapes = useMemo(() => {
     const base: HistoricalRegionShape[] = [];
@@ -69,8 +84,11 @@ export function HistoricalMap({
   );
 
   const tooltipStyle = useMemo(() => {
-    if (!hoveredShape) return null;
-    const [cx, cy] = hoveredShape.centroid;
+    const anchor = hoveredMarker
+      ? ([hoveredMarker.x, hoveredMarker.y] as [number, number])
+      : hoveredShape?.centroid;
+    if (!anchor) return null;
+    const [cx, cy] = anchor;
     const xPct = (cx / MAP_WIDTH) * 100;
     const yPct = ((cy + 16) / MAP_HEIGHT) * 100;
     const placeRight = xPct < 50;
@@ -81,7 +99,7 @@ export function HistoricalMap({
       left: placeRight ? `${Math.min(xPct + 12, 56)}%` : undefined,
       right: !placeRight ? `${Math.min(100 - xPct + 10, 56)}%` : undefined,
     };
-  }, [hoveredShape]);
+  }, [hoveredMarker, hoveredShape]);
 
   return (
     <section
@@ -103,7 +121,27 @@ export function HistoricalMap({
           <span className="font-display-en tracking-[0.08em]">{era.years}</span>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          {hasToggleableIndigenousLayer && (
+            <button
+              type="button"
+              aria-pressed={showIndigenousLayer}
+              onClick={() => setShowIndigenousLayer((prev) => !prev)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                showIndigenousLayer
+                  ? 'border-[#8B3E2F]/40 bg-[#8B3E2F]/12 text-[#8B3E2F] hover:bg-[#8B3E2F]/20'
+                  : 'border-[#DDD4C4] bg-[#F7F3EB] text-[#546258] hover:border-[#234E3F] hover:text-[#1D2A23]'
+              }`}
+            >
+              {showIndigenousLayer ? (
+                <Eye className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <EyeOff className="h-3 w-3" aria-hidden="true" />
+              )}
+              <span>原民史蹟圖層</span>
+            </button>
+          )}
+
           {lockedRegionId && (
             <button
               type="button"
@@ -120,7 +158,10 @@ export function HistoricalMap({
       {/* Interactive Vintage SVG Canvas */}
       <div
         className="relative mx-auto w-full max-w-[540px] py-2 select-none"
-        onMouseLeave={() => onHoverRegion(null)}
+        onMouseLeave={() => {
+          onHoverRegion(null);
+          setHoveredMarker(null);
+        }}
       >
         <svg
           viewBox={MAP_VIEWBOX}
@@ -175,8 +216,8 @@ export function HistoricalMap({
             className="pointer-events-none"
           />
 
-          {/* Antique Cartouche Title Seal (Bottom Right) */}
-          <g className="pointer-events-none" transform="translate(362, 520)">
+          {/* Antique Cartouche Title Seal (Pacific blank area, clear of Lanyu & Green Island) */}
+          <g className="pointer-events-none" transform="translate(366, 372)">
             <rect
               x="0"
               y="0"
@@ -399,6 +440,32 @@ export function HistoricalMap({
             );
           })}
 
+          {/* Lanyu (Pongso no Tao) Callout Ring in Austronesian Era */}
+          {era.id === 'austronesian' && (
+            <g className="pointer-events-none">
+              <circle
+                cx="370"
+                cy="576"
+                r="18"
+                fill="none"
+                stroke="#1E6173"
+                strokeWidth="0.9"
+                strokeDasharray="3 2.5"
+                opacity="0.75"
+              />
+              <text
+                x="392"
+                y="579"
+                fill="#1E6173"
+                fontSize="8.2"
+                fontWeight="700"
+                fontFamily="Noto Serif TC, serif"
+              >
+                蘭嶼・達悟
+              </text>
+            </g>
+          )}
+
           {/* Era Cartographic Lines (Sea Routes / 土牛紅線 / Railways) */}
           <g className="pointer-events-none">
             {overlayLines.map((line, i) => (
@@ -460,11 +527,119 @@ export function HistoricalMap({
               );
             })}
           </g>
+
+          {/* Toggleable Indigenous Heritage Trails & Event Markers */}
+          {hasToggleableIndigenousLayer && showIndigenousLayer && (
+            <g>
+              {indigenousLayer.lines.map((line, i) => (
+                <path
+                  key={`indig-line-${i}`}
+                  d={line.d}
+                  fill="none"
+                  stroke={line.stroke}
+                  strokeWidth={line.strokeWidth}
+                  strokeDasharray={line.dashArray}
+                  strokeLinecap="round"
+                  opacity="0.88"
+                  className="pointer-events-none"
+                />
+              ))}
+
+              {indigenousLayer.markers.map((marker) => {
+                const isMarkerHovered = hoveredMarker?.id === marker.id;
+                return (
+                  <g
+                    key={marker.id}
+                    transform={`translate(${marker.x}, ${marker.y})`}
+                    className="cursor-pointer outline-none"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`原民歷史地標：${marker.name}（${marker.peoples}），點擊鎖定所屬轄區與考據`}
+                    onMouseEnter={() => setHoveredMarker(marker)}
+                    onMouseLeave={() => {
+                      if (hoveredMarker?.id === marker.id) setHoveredMarker(null);
+                    }}
+                    onFocus={() => setHoveredMarker(marker)}
+                    onBlur={() => {
+                      if (hoveredMarker?.id === marker.id) setHoveredMarker(null);
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectRegion(marker.regionId);
+                      onHighlightImage?.(marker.linkedImageId ?? null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectRegion(marker.regionId);
+                        onHighlightImage?.(marker.linkedImageId ?? null);
+                      }
+                    }}
+                  >
+                    <circle cx="0" cy="0" r="9" fill="transparent" />
+                    <circle
+                      cx="0"
+                      cy="0"
+                      r={isMarkerHovered ? 6.2 : 5}
+                      fill="none"
+                      stroke="#8B3E2F"
+                      strokeWidth="1.2"
+                      strokeOpacity="0.6"
+                    />
+                    <path
+                      d="M0 -4.2 L4.2 0 L0 4.2 L-4.2 0 Z"
+                      fill={isMarkerHovered ? '#C85A32' : '#8B3E2F'}
+                      stroke="#FCF9F3"
+                      strokeWidth="1.1"
+                    />
+                    <text
+                      x={marker.align === 'left' ? -8 : 8}
+                      y="3"
+                      textAnchor={marker.align === 'left' ? 'end' : 'start'}
+                      fontSize="7.4"
+                      fontWeight="700"
+                      fill="#7D3223"
+                      stroke="#FCF9F3"
+                      strokeWidth="2.5"
+                      paintOrder="stroke"
+                    >
+                      {marker.name}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          )}
         </svg>
 
-        {/* Floating On-Map Preview Card */}
+        {/* Floating On-Map Preview Card (Marker takes priority over region when hovered) */}
         <AnimatePresence>
-          {hoveredShape && tooltipStyle && (
+          {hoveredMarker && tooltipStyle ? (
+            <motion.div
+              key={`marker-${hoveredMarker.id}`}
+              initial={{ opacity: 0, y: 6, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.97 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              style={tooltipStyle}
+              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-[#8B3E2F]/50 bg-[#FCF9F3]/97 p-3.5 shadow-[0_14px_32px_-8px_rgba(29,42,35,0.28)] backdrop-blur-md md:block"
+            >
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#8B3E2F]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <span>原民史蹟地標 · {hoveredMarker.peoples}</span>
+              </div>
+              <h3 className="mt-1 font-serif-editorial text-sm font-bold text-[#1D2A23]">
+                {hoveredMarker.name}
+              </h3>
+              <p className="text-[10px] font-medium text-[#C85A32]">{hoveredMarker.subLabel}</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[#546258]">
+                {hoveredMarker.summary}
+              </p>
+              <div className="mt-2 border-t border-[#DDD4C4]/70 pt-1.5 text-[10px] font-medium text-[#234E3F]">
+                點擊標點 → 鎖定轄區並展開原民圖文考據
+              </div>
+            </motion.div>
+          ) : hoveredShape && tooltipStyle ? (
             <motion.div
               key={hoveredShape.region.id}
               initial={{ opacity: 0, y: 6, scale: 0.96 }}
@@ -510,7 +685,7 @@ export function HistoricalMap({
                 </div>
               </div>
             </motion.div>
-          )}
+          ) : null}
         </AnimatePresence>
       </div>
 
@@ -521,6 +696,12 @@ export function HistoricalMap({
             <span className="inline-block h-2.5 w-4 rounded-sm border border-[#B23A2B] bg-[#C85A32]/15" />
             {era.overlayCaption}
           </span>
+          {hasToggleableIndigenousLayer && showIndigenousLayer && (
+            <span className="inline-flex items-center gap-1.5 text-[#8B3E2F]">
+              <span className="inline-block h-2.5 w-2.5 rotate-45 border border-[#8B3E2F] bg-[#8B3E2F]/25" />
+              {indigenousLayer.caption}
+            </span>
+          )}
         </div>
         <span className="text-[11px]">Hover 上浮看轄區 · Click 鎖定詳情</span>
       </div>

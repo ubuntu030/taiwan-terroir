@@ -1,4 +1,5 @@
 export type HistoricalEraId =
+  | 'austronesian'
   | 'dutch-spanish'
   | 'ming-zheng'
   | 'qing-early'
@@ -80,6 +81,7 @@ export const TIMELINE_ITEMS: {
   years: string;
   systemHint: string;
 }[] = [
+  { id: 'austronesian', shortLabel: '南島源流', years: '史前–1624', systemHint: '平埔與高山南島文化圈' },
   { id: 'dutch-spanish', shortLabel: '荷西時期', years: '1624–1662', systemHint: '貿易據點與地方會議' },
   { id: 'ming-zheng', shortLabel: '明鄭時期', years: '1661–1683', systemHint: '一府二縣／二州' },
   { id: 'qing-early', shortLabel: '清領初期', years: '1684–1884', systemHint: '康熙一府三縣與番界' },
@@ -89,6 +91,279 @@ export const TIMELINE_ITEMS: {
 ];
 
 export const HISTORICAL_ERAS: HistoricalEraProfile[] = [
+  {
+    id: 'austronesian',
+    label: '南島源流・原住民族傳統領域',
+    shortLabel: '南島源流',
+    years: '史前–1624',
+    systemTitle: '平埔諸族・高山族群・達悟海洋文化圈',
+    cartoucheTitle: '南島原鄉圖',
+    subtitle: '臺灣作為南島語族向太平洋與印度洋擴散的核心原鄉，早於歐洲航船抵臺前已發展出多元部落聯盟與山海風土',
+    overview:
+      '台灣最早的主人為南島語系（Austronesian）原住民族。從新石器時代大坌坑文化、東部卑南巨石與台灣玉（豐田玉）跨海交換網，到北臺十三行煉鐵聚落、中部跨族群「大肚王國」、南臺西拉雅大社與蘭嶼達悟族拼板舟海洋文化，台灣在 17 世紀以前早已形成沿海平原與中央山脈分層共生的豐富文明版圖。',
+    palette: {
+      canvasBg: '#F4EDE1',
+      borderColor: '#C2B39B',
+      inkColor: '#253129',
+      highlightColor: '#A84A2A',
+      gridColor: '#D6C8B0',
+    },
+    milestones: [
+      { year: '約 6000–4500 BP', title: '大坌坑文化與南島語族擴散起點', detail: '語言學與考古學證據顯示台灣是南島語族「出台灣說」（Out of Taiwan）向菲律賓與太平洋島嶼航行擴散的重要樞紐。' },
+      { year: '約 3500–2000 BP', title: '卑南玉器文化與環南海台灣玉交換網', detail: '花蓮豐田閃玉製成玦、管珠與玉飾，透過海路遠銷呂宋、越南與婆羅洲，展現史前驚人的跨海航運能力。' },
+      { year: '約 1800–500 BP', title: '十三行煉鐵・靜浦・蔦松與部落社會成形', detail: '金屬器時代全島出現製鐵作坊、琉璃珠與陶罐貿易，平埔與高山各族確立小米旱作、水芋梯田與歲時祭儀體系。' },
+      { year: '16–17 世紀初', title: '大肚王國、西拉雅四大社與東岸大社並立', detail: '在荷蘭與西班牙登陸前，台灣西部已出現跨社聯盟「大肚王國」（Middag），南部則有新港、麻豆、蕭壠等大型部落村社。' },
+    ],
+    traceableMaps: [
+      {
+        title: '《大員及其前身原住民村社早期荷蘭測繪與海圖考》（1624–1636 最初接觸記錄）',
+        year: '1624–1636 年（荷蘭人初登大員時記錄之原住民聚落版圖）',
+        cartographer: '甘治士（Georgius Candidius）民族誌紀錄與 VOC 早期繪圖師',
+        archive: '荷蘭國家檔案館 / 國立臺灣歷史博物館',
+        significance: '最早以文字與海圖系統記錄 17 世紀初台灣西部平埔村社規模、政治組織與水沙連／大肚王國勢力範圍的第一手史料。',
+        referenceUrl: 'https://commons.wikimedia.org/wiki/Category:Old_maps_of_Taiwan',
+        referenceLabel: 'Wikimedia Commons 早期海圖',
+      },
+      {
+        title: '《中研院考古遺址與南島語族分布圖譜》（卑南・八仙洞・十三行・亮島人）',
+        year: '距今約 8000 年前至 17 世紀初',
+        cartographer: '中央研究院歷史語言研究所 / 國立臺灣史前文化博物館',
+        archive: '國立臺灣史前文化博物館・考古數位典藏',
+        significance: '透過碳十四定年與台灣玉、黑陶出土脈絡，重建文字記載之前台灣各史前文化圈與南島航海網路。',
+        referenceUrl: 'https://www.nmp.gov.tw/',
+        referenceLabel: '國立臺灣史前文化博物館',
+      },
+    ],
+    overlayCaption: '南島跨海交換脈絡（台灣玉・黑潮航路）與重點考古／部落聯盟地標',
+    overlayPoints: [
+      { name: '十三行遺址（八里）', subLabel: '北臺煉鐵貿易港', x: 345, y: 31, kind: 'port', align: 'left' },
+      { name: '大肚王國核心', subLabel: '拍瀑拉等部落聯盟', x: 209, y: 205, kind: 'capital' },
+      { name: '水沙連・日月潭', subLabel: '邵族祖居聖山', x: 268, y: 252, kind: 'landmark' },
+      { name: '新港社（西拉雅）', subLabel: '南臺大社', x: 166, y: 390, kind: 'landmark' },
+      { name: '長濱八仙洞', subLabel: '舊石器至史前', x: 348, y: 346, kind: 'landmark' },
+      { name: '卑南遺址（臺東）', subLabel: '巨石與台灣玉工藝', x: 298, y: 448, kind: 'capital' },
+      { name: '瑯嶠十八社', subLabel: '南端排灣與斯卡羅', x: 242, y: 582, kind: 'landmark', align: 'left' },
+      { name: '亮島人遺址', subLabel: '約 8000 年前南島先民', x: 45, y: 67, kind: 'port' },
+    ],
+    regions: [
+      {
+        id: 'austro-north-plains',
+        eraId: 'austronesian',
+        name: '北臺與蘭陽平原・凱達格蘭・巴賽・噶瑪蘭文化圈',
+        englishName: 'Ketagalan, Basay & Kavalan Plains',
+        stampText: '北原',
+        seat: '淡水河口（八里坌）・社寮島（雞籠）・蛤仔難三十六社',
+        oldNames: ['凱達格蘭 (Ketagalan)', '巴賽 (Basay)', '雷朗 (Luilang)', '噶瑪蘭 (Kavalan)', '竹塹 (Taokas)'],
+        countyIds: ['keelung', 'taipei', 'new-taipei', 'taoyuan', 'hsinchu-city', 'hsinchu-county', 'yilan'],
+        countyMoiNames: ['基隆市', '臺北市', '新北市', '桃園市', '新竹市', '新竹縣', '宜蘭縣'],
+        fillColor: '#D6DFD8',
+        accentColor: '#2E5A4F',
+        tagline: '淡水河口煉鐵、北投採硫與蘭陽水路舟楫，掌握北臺灣最早的跨族貿易脈動',
+        overview:
+          '涵蓋北北基桃竹平原與蘭陽平原。巴賽人擅長航海與經商，將北投與陽明山的天然硫磺、金山海岸鐵砂交換成瑪瑙珠、瓷器與鐵器，串聯淡水河流域的凱達格蘭、雷朗、龜崙族與桃園霄裡、新竹道卡斯族，以及蘭陽平原的噶瑪蘭三十六社。',
+        keyEvents: [
+          '距今約 1800–500 年前八里「十三行文化」發展出台灣罕見的專業高溫煉鐵作坊。',
+          '巴賽族作為北台灣「仲介商人」，連通花蓮立霧溪砂金與北岸港口交易網路。',
+        ],
+        eraProducts: [
+          { name: '北投硫磺與十三行鐵器', note: '以傳統礦採與鼓風爐煉鐵換取南洋瑪瑙珠、貝飾與陶瓷。' },
+          { name: '蘭陽獨木舟漁獵與藤編', note: '噶瑪蘭先民於冬山河與海岸潟湖構築高腳干欄屋並善織香蕉絲布。' },
+        ],
+      },
+      {
+        id: 'austro-north-highlands',
+        eraId: 'austronesian',
+        name: '雪山與北段山脈・泰雅・賽夏・賽德克・太魯閣領域',
+        englishName: 'Atayal, Saisiyat, Seediq & Truku Highlands',
+        stampText: '雪山',
+        seat: '大霸尖山祖靈聖地・Pinsbkan（發祥地）・立霧溪與大甲溪上游',
+        oldNames: ['泰雅族 (Atayal)', '賽夏族 (Saisiyat)', '賽德克族 (Seediq)', '太魯閣族 (Truku)'],
+        countyIds: ['new-taipei', 'taoyuan', 'hsinchu-county', 'miaoli', 'taichung', 'yilan', 'nantou', 'hualien'],
+        countyMoiNames: ['新北市', '桃園市', '新竹縣', '苗栗縣', '臺中市', '宜蘭縣', '南投縣', '花蓮縣'],
+        fillColor: '#CAD7CD',
+        accentColor: '#234E3F',
+        tagline: '依循 Gaga／Waya 祖訓與神聖文面記憶，以苧麻織布與小米耕作守護雪山與中央山脈北稜',
+        overview:
+          '沿雪山山脈、大漢溪、大甲溪、蘭陽溪上游延伸至花蓮立霧溪與木瓜溪谷。泰雅族、賽德克族與太魯閣族共享文面傳統、苧麻水平背帶織布與嚴謹的共有獵場規範（Gaga / Gaya），而居於新竹五峰與苗栗南庄山麓的賽夏族則傳承著莊嚴的矮靈祭（paSta’ay）與臀鈴文化。',
+        keyEvents: [
+          '相傳祖先自南投仁愛鄉瑞岩（Pinsbkan）巨石迸裂誕生，沿山稜向北與向東遷徙拓殖。',
+          '賽夏族與泰雅族世代比鄰而居，在苗栗南庄與新竹五峰建立獨特祭儀與族際互信。',
+        ],
+        eraProducts: [
+          { name: '苧麻菱形眼紋織布與貝珠衣', note: '「祖靈之眼」菱形圖紋是女子成人織藝與家族榮耀的最高象徵。' },
+          { name: '馬告山胡椒與段木香菇・高山小米', note: '山林採集山胡椒（Maqaw）搭配燒墾輪耕小米與旱稻。' },
+        ],
+      },
+      {
+        id: 'austro-central-plains',
+        eraId: 'austronesian',
+        name: '中部平原與盆地・大肚王國（拍瀑拉・巴布薩・巴宰・道卡斯）',
+        englishName: 'Kingdom of Middag & Central Plains',
+        stampText: '大肚',
+        seat: '大肚社・水裡社・半線社・岸裡社・後壠社',
+        oldNames: ['拍瀑拉 (Papora)', '巴布薩 (Babuza)', '巴宰 (Pazeh)', '噶哈巫 (Kaxabu)', '道卡斯 (Taokas)', '洪雅 (Hoanya)'],
+        countyIds: ['miaoli', 'taichung', 'changhua', 'nantou', 'yunlin'],
+        countyMoiNames: ['苗栗縣', '臺中市', '彰化縣', '南投縣', '雲林縣'],
+        fillColor: '#DFDAC6',
+        accentColor: '#7B542E',
+        tagline: '跨越五個族群的「大肚王國」部落聯盟，與濁水溪、大甲溪平原的豐沛梅花鹿場',
+        overview:
+          '大安溪至濁水溪之間孕育出台灣前近代史上規模最大的跨族群部落聯盟「大肚王國」（Quataong / Kingdom of Middag），由拍瀑拉族主導並聯合巴布薩、洪雅、巴則海（巴宰）及部分道卡斯村社，共推「白晝王」甘仔轄・阿拉米為共主；台中盆地與埔里則保存了巴宰與噶哈巫族的「走鏢」（成年競跑）與牽田祭歌謠。',
+        keyEvents: [
+          '1630–1640 年代大肚王國鼎盛時期統轄近二十餘社，擁有一套嚴密的跨社防禦與納貢制度。',
+          '巴宰族與道卡斯族保存了極為獨特的牽田（Aiyan）祭祖歌謠與番仔田耕作技術。',
+        ],
+        eraProducts: [
+          { name: '濁水溪梅花鹿獵場與鹿脯', note: '台灣中葉最大宗鹿群棲地，部落以圍獵規範維持鹿群永續繁衍。' },
+          { name: '阿拉米「走鏢」與米糕、刺蔥料理', note: '祭典後競跑酬神，並以山地陸稻、刺蔥與溪魚製作傳統美食。' },
+        ],
+      },
+      {
+        id: 'austro-central-highlands',
+        eraId: 'austronesian',
+        name: '玉山與阿里山脈・布農・鄒・邵・卡那卡那富・拉阿魯哇領域',
+        englishName: 'Bunun, Tsou, Thao, Kanakanavu & Hla’alua',
+        stampText: '玉山',
+        seat: '玉山（Tongku Saveq）・特富野與達邦大社・日月潭拉魯島',
+        oldNames: ['布農族 (Bunun)', '鄒族 (Tsou)', '邵族 (Thao)', '卡那卡那富族 (Kanakanavu)', '拉阿魯哇族 (Hla’alua)'],
+        countyIds: ['nantou', 'chiayi-county', 'kaohsiung', 'hualien', 'taitung'],
+        countyMoiNames: ['南投縣', '嘉義縣', '高雄市', '花蓮縣', '臺東縣'],
+        fillColor: '#D5DEC9',
+        accentColor: '#3E5E3C',
+        tagline: '玉山聖山之巔的八部合音、阿里山庫巴會所與日月潭祖靈白鹿傳說',
+        overview:
+          '以玉山群峰與阿里山、楠梓仙溪與荖濃溪流域為核心。布農族活動海拔最高，發展出驚豔世界音樂史的「祈禱小米豐收歌（Pasibutbut 八部合音）」與植物畫曆；阿里山鄒族以達邦、特富野兩大社及男子會所 Kuba 維繫山林秩序；日月潭邵族傳說追逐白鹿來到水沙連，發展出獨木舟漁撈與湖畔杵音；高雄那瑪夏與桃源則為卡那卡那富族（河祭）與拉阿魯哇族（聖貝祭）的千年家園。',
+        keyEvents: [
+          '布農族自南投信義鄉沿中央山脈東遷至花蓮卓溪與臺東延平、海端，建立跨稜線家族網。',
+          '阿里山鄒族戰祭（Mayasvi）與邵族年祭最高祖靈籃（Ulalaluan）成為文化核心。',
+        ],
+        eraProducts: [
+          { name: '山豬皮鞣製革衣與布農木刻畫曆', note: '以獸皮防寒與狩獵，並用刻劃符號記錄播種、除草、打耳祭時序。' },
+          { name: '水沙連野生山茶與小米酒、苦花魚', note: '高山溪谷清澈孕育苦花魚（高山鯝魚），搭配小米與愛玉子成為山林珍味。' },
+        ],
+      },
+      {
+        id: 'austro-south-plains',
+        eraId: 'austronesian',
+        name: '嘉南高屏平原・西拉雅・大武壠・馬卡道平埔文化圈',
+        englishName: 'Siraya, Taivoan & Makatao Plains',
+        stampText: '西拉',
+        seat: '新港社・蕭壠社・麻豆社・目加溜灣社・放索社',
+        oldNames: ['西拉雅 (Siraya)', '大武壠 (Taivoan)', '馬卡道 (Makatao)', '大員 (Tayouan)'],
+        countyIds: ['chiayi-city', 'chiayi-county', 'tainan', 'kaohsiung', 'pingtung'],
+        countyMoiNames: ['嘉義市', '嘉義縣', '臺南市', '高雄市', '屏東縣'],
+        fillColor: '#E8D9C3',
+        accentColor: '#A84A2A',
+        tagline: '公廨祀壺向水祈福、數千人壯闊大社與台灣最早拼寫母語的南島平原文化',
+        overview:
+          '自嘉義南部經曾文溪、台江內海沿岸延伸至高屏平原。西拉雅四大社（新港、麻豆、蕭壠、目加溜灣）以及內山甲仙與六龜一帶的大武壠族、屏東沿海的馬卡道族，均以「阿立祖／太祖」祀壺信仰為精神支柱。每個大社擁有上千人口，圍繞刺竹圍籬，女性祭司「尪姨」執掌夜祭與牽曲，並由男子公廨負責守衛獵場與外交決策。',
+        keyEvents: [
+          '1620 年代西拉雅新港社成為荷蘭最先接觸的原住民大社，並學會用拉丁字母書寫《新港文書》。',
+          '部分西拉雅與大武壠族日後沿南迴與越嶺道東遷花蓮富里與臺東池上，形成東西串聯史詩。',
+        ],
+        eraProducts: [
+          { name: '梅花鹿肉脯與傳統刺竹聚落建築', note: '以竹刺圍繞部落護城，鹿場與漁塭共生提供豐沛蛋白質。' },
+          { name: '吉貝耍米買（Mai）與祀壺酒醴', note: '以純糯米蒸熟搗製或發酵成傳統酒漿，是夜祭奉獻阿立祖的核心供品。' },
+        ],
+      },
+      {
+        id: 'austro-south-paiwan-rukai',
+        eraId: 'austronesian',
+        name: '大武山與瑯嶠半島・排灣・魯凱與斯卡羅文化圈',
+        englishName: 'Paiwan, Rukai & Seqalu',
+        stampText: '大武',
+        seat: '北大武山（Kavulungan）・好茶舊社・大龜文王國・瑯嶠十八社',
+        oldNames: ['排灣族 (Paiwan)', '魯凱族 (Rukai)', '斯卡羅 (Seqalu)', '大龜文 (Tjakuvukuvulj)', '瑯嶠 (Lonkjouw)'],
+        countyIds: ['kaohsiung', 'pingtung', 'taitung'],
+        countyMoiNames: ['高雄市', '屏東縣', '臺東縣'],
+        fillColor: '#E2D0BE',
+        accentColor: '#8B3E2F',
+        tagline: '太陽與百步蛇之子、琉璃珠與陶壺階層禮俗，以及屹立恆春半島的「斯卡羅」與「大龜文」政權',
+        overview:
+          '以北大武山為聖山，橫跨屏東霧臺、三地門、瑪家至恆春半島，並越過中央山脈南端延及高雄茂林與臺東太麻里、金峰、達仁。排灣族與魯凱族擁有嚴謹的貴族頭目（Mamazangiljan）與平民階層制度，擅長鑿採頁岩構築「會呼吸的石板屋」，並珍藏琉璃珠、青銅刀與古陶壺。南部更興起「大龜文王國」與卑南族南遷融合排灣族而成的「斯卡羅（Seqalu）」十八社領袖體系。',
+        keyEvents: [
+          '魯凱族與排灣族共享「百合花（Bariangalay）」佩飾榮譽規範，象徵貞潔、英勇與部落禮教。',
+          '恆春半島「瑯嶠十八社」在 19 世紀以前皆為高度自主的南島外交與軍事聯盟。',
+        ],
+        eraProducts: [
+          { name: '石板屋建築、琉璃珠與古陶壺', note: '天然黑灰頁岩冬暖夏涼；各色琉璃珠串承載家族神話與婚聘盟約。' },
+          { name: '紅藜（Djulis）、小米與吉拿富（Cinavu）', note: '假酸漿葉包裹小米與山豬肉蒸煮的吉拿富與紅藜是節慶待客極品。' },
+        ],
+      },
+      {
+        id: 'austro-east-coast-valley',
+        eraId: 'austronesian',
+        name: '花東縱谷與黑潮海岸・阿美・卑南・撒奇萊雅・噶瑪蘭',
+        englishName: 'Amis, Puyuma, Sakizaya & Kavalan',
+        stampText: '花東',
+        seat: '奇萊平原・太巴塱與馬太鞍・卑南大社（Puyuma）・長濱海岸',
+        oldNames: ['阿美族 (Pangcah / Amis)', '卑南族 (Pinuyumayan)', '撒奇萊雅族 (Sakizaya)', '噶瑪蘭族 (Kavalan)'],
+        countyIds: ['hualien', 'taitung'],
+        countyMoiNames: ['花蓮縣', '臺東縣'],
+        fillColor: '#D3E1D8',
+        accentColor: '#2B6258',
+        tagline: '豐年祭長老與年齡階級制度、奇萊平原火神祭記憶，以及卑南巨石與「台灣玉」千年工藝',
+        overview:
+          '中央山脈與海岸山脈之間的肥沃縱谷與太平洋長濱海岸。阿美族發展出嚴密且充滿活力的「年齡階級（Kaput）」母系社會，熟悉潮間帶採集與太巴塱濕地稻作；花蓮奇萊平原為撒奇萊雅族世代居所；臺東卑南族則建構了男孩會所（Takuban）與青年會所（Palakuwan）斯巴達式訓練，使卑南社在 17 世紀以前便具有協調東台灣諸社的霸主地位。',
+        keyEvents: [
+          '卑南遺址出土超過千座石板棺與精美「人獸形玉玦」，印證距今三千年前東台灣極高的工藝水準。',
+          '19 世紀部分噶瑪蘭人沿太平洋海路南遷至花蓮加禮宛與豐濱新社定居，開展花東海岸新章。',
+        ],
+        eraProducts: [
+          { name: '豐田台灣玉器與靜浦太平洋海菜', note: '花東海岸採集海葡萄、笠螺與樹豆，太巴塱紅糯米至今僅存當地祖傳田區。' },
+          { name: '馬太鞍「巴拉告（Palakaw）」生態捕魚', note: '以竹筒、九芎枝與水草在濕地構築三層生態魚屋，展現永續漁法智慧。' },
+        ],
+      },
+      {
+        id: 'austro-lanyu-tao',
+        eraId: 'austronesian',
+        name: '蘭嶼・達悟（雅美）黑潮海洋文化圈',
+        englishName: 'Pongso no Tao (Lanyu / Orchid Island)',
+        stampText: '蘭嶼',
+        seat: '紅頭・漁人・椰油・朗島・東清・野銀六大部落',
+        oldNames: ['紅頭嶼 (Botel Tobago)', '人之島 (Pongso no Tao)', '達悟族 (Tao / Yami)'],
+        countyIds: ['taitung'],
+        countyMoiNames: ['臺東縣'],
+        fillColor: '#C5DDE4',
+        accentColor: '#1E6173',
+        tagline: '台灣唯一無獵首習俗、與巴士海峽巴丹島相通的「飛魚日曆」與拼板舟海上民族',
+        overview:
+          '矗立於太平洋黑潮主軸上的火山島「Pongso no Tao（人之島）」。達悟族祖先由南方菲律賓巴丹群島北航移居，保留了完全靠海吃海、嚴守季節禁忌的「飛魚文化曆」：春季招魚祭（Mivanwa）捕撈飛魚並曬成魚乾，秋季終食禁捕讓魚群休養。部落依坡地築起半地下屋抵抗強烈颱風，並不使用鐵釘，純以 21 至 27 塊木板拼合出繪有「船之眼」圖騰的 Tatala 拼板舟。',
+        keyEvents: [
+          '與菲律賓巴丹群島（Batanes）語言互通高達六成以上，是研究南島北向與南向回遷的重要實證。',
+          '「地下屋（Vahay）」與「涼亭（Tagakal）」體現極致適應太平洋颱風與熱帶海風的建築智慧。',
+        ],
+        eraProducts: [
+          { name: 'Tatala 拼板舟與白陶／銀盔工藝', note: '以番龍眼、麵包樹等不同木材榫接，船身紅黑白三色塗繪太陽船眼守護出海安全。' },
+          { name: '水芋田與日曬飛魚乾', note: '引用山泉灌溉梯田水芋與地瓜，搭配季節嚴守「只吃當季魚」的飛魚文化。' },
+        ],
+      },
+      {
+        id: 'austro-strait-islands',
+        eraId: 'austronesian',
+        name: '澎湖與閩海列島・南島跨海源流與史前跳板',
+        englishName: 'Penghu & Strait Islands (Prehistoric Austronesian Link)',
+        stampText: '海源',
+        seat: '澎湖七美史前石器工場・果葉貝塚・馬祖亮島尾遺址',
+        oldNames: ['七美南港石器工場', '鎖港・蒔裡貝塚', '亮島人遺址', '金門復國墩貝塚'],
+        countyIds: ['penghu', 'kinmen', 'lienchiang'],
+        countyMoiNames: ['澎湖縣', '金門縣', '連江縣'],
+        fillColor: '#DFDDD4',
+        accentColor: '#5B676D',
+        isOuterFujian: true,
+        tagline: '距今 8000 年前「亮島人」與澎湖玄武岩打製石斧工坊，見證南島先民橫渡黑水溝的歷史足跡',
+        overview:
+          '雖然現代已無傳統原住民部落建制，但馬祖亮島發現距今約 8,000 年前的「亮島人」遺骸，經粒線體 DNA 鑑定呈現與台灣原住民族及大洋洲南島語族相近的古代母系基因源流；金門復國墩貝塚與澎湖七美鄉的史前玄武岩大型石器製造場（距今約 4,500 年前），更證實台灣西南部與澎湖曾存在頻繁的史前跨海石料與陶器貿易網。',
+        keyEvents: [
+          '2011 年馬祖亮島島尾考古出土兩具距今約 8,300 與 7,500 年前的古代人骨「亮島人 1 號與 2 號」。',
+          '澎湖七美發現大規模細質玄武岩打製石斧工場，成品曾跨海輸往台南與高雄牛稠子文化聚落。',
+        ],
+        eraProducts: [
+          { name: '七美玄武岩打製石錛與貝塚陶片', note: '史前先民利用海島火山岩打造開墾林地的石斧與石錛工具，遠渡海峽交易。' },
+        ],
+      },
+    ],
+  },
   {
     id: 'dutch-spanish',
     label: '荷西大航海時期',
@@ -1142,8 +1417,8 @@ export interface CountyHistoricalLineageItem {
 export function getCountyHistoricalLineage(countyId: string): CountyHistoricalLineageItem[] {
   const lineage: CountyHistoricalLineageItem[] = [];
   for (const era of HISTORICAL_ERAS) {
-    const matched = era.regions.find((r) => r.countyIds.includes(countyId));
-    if (matched) {
+    const matchedRegions = era.regions.filter((r) => r.countyIds.includes(countyId));
+    for (const matched of matchedRegions) {
       lineage.push({
         eraId: era.id,
         eraShortLabel: era.shortLabel,

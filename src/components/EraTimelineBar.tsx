@@ -1,4 +1,4 @@
-import { History, Map as MapIcon } from 'lucide-react';
+import { Feather, History, Map as MapIcon } from 'lucide-react';
 import { TIMELINE_ITEMS, type TimelineEraId } from '../data/historicalEras';
 
 interface EraTimelineBarProps {
@@ -33,6 +33,7 @@ export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps
             {TIMELINE_ITEMS.map((item, idx) => {
               const isActive = selectedEra === item.id;
               const isModern = item.id === 'modern';
+              const isAustronesian = item.id === 'austronesian';
               return (
                 <button
                   key={item.id}
@@ -43,21 +44,29 @@ export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps
                     isActive
                       ? isModern
                         ? 'bg-[#234E3F] text-[#FCF9F3] shadow-sm'
-                        : 'bg-[#C85A32] text-[#FCF9F3] shadow-sm'
-                      : 'border border-[#DDD4C4] bg-[#FCF9F3] text-[#1D2A23] hover:border-[#C85A32]/60 hover:bg-[#FCF9F3]'
+                        : isAustronesian
+                          ? 'bg-[#8B3E2F] text-[#FCF9F3] shadow-sm'
+                          : 'bg-[#C85A32] text-[#FCF9F3] shadow-sm'
+                      : isAustronesian
+                        ? 'border border-[#8B3E2F]/35 bg-[#FCF9F3] text-[#1D2A23] hover:border-[#8B3E2F] hover:bg-[#FCF9F3]'
+                        : 'border border-[#DDD4C4] bg-[#FCF9F3] text-[#1D2A23] hover:border-[#C85A32]/60 hover:bg-[#FCF9F3]'
                   }`}
                 >
                   <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
                       isActive
                         ? 'bg-[#FCF9F3]/20 text-[#FCF9F3]'
-                        : 'bg-[#F7F3EB] text-[#546258]'
+                        : isAustronesian
+                          ? 'bg-[#8B3E2F]/12 text-[#8B3E2F]'
+                          : 'bg-[#F7F3EB] text-[#546258]'
                     }`}
                   >
                     {isModern ? (
                       <MapIcon className="h-2.5 w-2.5" aria-hidden="true" />
+                    ) : isAustronesian ? (
+                      <Feather className="h-2.5 w-2.5" aria-hidden="true" />
                     ) : (
-                      idx + 1
+                      idx
                     )}
                   </span>
                   <span className="flex flex-col leading-tight">

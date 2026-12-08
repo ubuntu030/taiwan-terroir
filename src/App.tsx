@@ -12,6 +12,12 @@ import {
   type CountyProfile,
   type RegionId,
 } from './data/taiwanCounties';
+import {
+  ARCHIVE_IMAGE_MAP,
+  COUNTY_INDIGENOUS_PROFILES,
+  INDIGENOUS_ARCHIVE_IMAGES,
+  type IndigenousArchiveImage,
+} from './data/indigenousHistory';
 import { EditorialHeader } from './components/EditorialHeader';
 import { EraTimelineBar } from './components/EraTimelineBar';
 import { TaiwanMap } from './components/TaiwanMap';
@@ -20,6 +26,8 @@ import { CountyDirectory } from './components/CountyDirectory';
 import { HistoricalMap } from './components/HistoricalMap';
 import { HistoricalDetailPanel } from './components/HistoricalDetailPanel';
 import { HistoricalEraIndex } from './components/HistoricalEraIndex';
+import { IndigenousArchiveGallery } from './components/IndigenousArchiveGallery';
+import { ArchivalLightboxModal } from './components/ArchivalLightboxModal';
 
 export function App() {
   const [selectedEra, setSelectedEra] = useState<TimelineEraId>('modern');
@@ -33,6 +41,13 @@ export function App() {
   // Historical era state
   const [hoveredHistoricalRegionId, setHoveredHistoricalRegionId] = useState<string | null>(null);
   const [lockedHistoricalRegionId, setLockedHistoricalRegionId] = useState<string | null>(null);
+  const [highlightedImageId, setHighlightedImageId] = useState<string | null>(null);
+
+  // Archival image lightbox state
+  const [lightboxState, setLightboxState] = useState<{
+    imageId: string;
+    pool: IndigenousArchiveImage[];
+  } | null>(null);
 
   const isModern = selectedEra === 'modern';
   const currentHistoricalEra = !isModern ? HISTORICAL_ERA_MAP[selectedEra] : null;
@@ -47,6 +62,7 @@ export function App() {
       }
       if (!q) return true;
 
+      const indigenous = COUNTY_INDIGENOUS_PROFILES[county.id];
       const haystack = normalizeTwText(
         [
           county.displayName,
@@ -62,6 +78,14 @@ export function App() {
             s.flavorNote,
             s.description,
           ]),
+          ...(indigenous
+            ? [
+                ...indigenous.peoples,
+                indigenous.heritageHeadline,
+                indigenous.culturalMemory,
+                ...indigenous.terroirItems.flatMap((t) => [t.name, t.note]),
+              ]
+            : []),
         ].join(' ')
       );
       return haystack.includes(q);
@@ -94,6 +118,7 @@ export function App() {
     setHoveredCountyId(null);
     setHoveredHistoricalRegionId(null);
     setLockedHistoricalRegionId(null);
+    setHighlightedImageId(null);
   }, []);
 
   const handleToggleLockCounty = useCallback((countyId: string) => {
@@ -105,6 +130,7 @@ export function App() {
   }, []);
 
   const handleToggleLockHistoricalRegion = useCallback((regionId: string) => {
+    setHighlightedImageId(null);
     setLockedHistoricalRegionId((prev) => (prev === regionId ? null : regionId));
   }, []);
 
@@ -172,21 +198,39 @@ export function App() {
       setHoveredCountyId(null);
       setHoveredHistoricalRegionId(null);
       setLockedHistoricalRegionId(regionId);
+      setHighlightedImageId(null);
     },
     []
   );
 
-  // Escape unlocks pinned county or historical region
+  const handleOpenLightbox = useCallback(
+    (imageId: string, contextImages?: IndigenousArchiveImage[]) => {
+      setLightboxState({
+        imageId,
+        pool:
+          contextImages && contextImages.length > 0
+            ? contextImages
+            : INDIGENOUS_ARCHIVE_IMAGES,
+      });
+    },
+    []
+  );
+
+  // Escape unlocks pinned county or historical region (only when Lightbox is closed)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (lightboxState) return;
         if (isModern && lockedCountyId) setLockedCountyId(null);
-        if (!isModern && lockedHistoricalRegionId) setLockedHistoricalRegionId(null);
+        if (!isModern && lockedHistoricalRegionId) {
+          setLockedHistoricalRegionId(null);
+          setHighlightedImageId(null);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isModern, lockedCountyId, lockedHistoricalRegionId]);
+  }, [isModern, lockedCountyId, lockedHistoricalRegionId, lightboxState]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -251,6 +295,7 @@ export function App() {
                     onRandomExplore={handleRandomExplore}
                     onStepCounty={handleStepCounty}
                     onJumpToHistoricalEra={handleJumpToHistoricalEra}
+                    onOpenLightbox={handleOpenLightbox}
                   />
                 </div>
               </div>
@@ -262,6 +307,14 @@ export function App() {
                 lockedCountyId={lockedCountyId}
                 onHoverCounty={setHoveredCountyId}
                 onSelectCounty={handleSelectAndLockCounty}
+              />
+
+              <IndigenousArchiveGallery
+                selectedEra={selectedEra}
+                lockedHistoricalRegionId={lockedHistoricalRegionId}
+                lockedCountyId={lockedCountyId}
+                onOpenLightbox={handleOpenLightbox}
+                onLocateOnMap={handleJumpToHistoricalEra}
               />
             </>
           ) : (
@@ -275,7 +328,12 @@ export function App() {
                       lockedRegionId={lockedHistoricalRegionId}
                       onHoverRegion={setHoveredHistoricalRegionId}
                       onToggleLockRegion={handleToggleLockHistoricalRegion}
-                      onClearLock={() => setLockedHistoricalRegionId(null)}
+                      onSelectRegion={handleSelectAndLockHistoricalRegion}
+                      onClearLock={() => {
+                        setLockedHistoricalRegionId(null);
+                        setHighlightedImageId(null);
+                      }}
+                      onHighlightImage={setHighlightedImageId}
                     />
                   </div>
 
@@ -287,11 +345,16 @@ export function App() {
                         lockedHistoricalRegionId &&
                           activeHistoricalRegion?.id === lockedHistoricalRegionId
                       )}
-                      onUnlock={() => setLockedHistoricalRegionId(null)}
+                      highlightedImageId={highlightedImageId}
+                      onUnlock={() => {
+                        setLockedHistoricalRegionId(null);
+                        setHighlightedImageId(null);
+                      }}
                       onSelectRegion={handleSelectAndLockHistoricalRegion}
                       onHoverRegion={setHoveredHistoricalRegionId}
                       onStepRegion={handleStepHistoricalRegion}
                       onJumpToModernCounty={handleJumpToModernCounty}
+                      onOpenLightbox={handleOpenLightbox}
                     />
                   </div>
                 </div>
@@ -303,18 +366,42 @@ export function App() {
                   onHoverRegion={setHoveredHistoricalRegionId}
                   onSelectRegion={handleSelectAndLockHistoricalRegion}
                 />
+
+                <IndigenousArchiveGallery
+                  selectedEra={selectedEra}
+                  lockedHistoricalRegionId={lockedHistoricalRegionId}
+                  lockedCountyId={lockedCountyId}
+                  onOpenLightbox={handleOpenLightbox}
+                  onLocateOnMap={handleJumpToHistoricalEra}
+                />
               </>
             )
           )}
         </main>
 
+        <ArchivalLightboxModal
+          image={lightboxState ? ARCHIVE_IMAGE_MAP[lightboxState.imageId] ?? null : null}
+          images={lightboxState?.pool ?? INDIGENOUS_ARCHIVE_IMAGES}
+          onClose={() => setLightboxState(null)}
+          onSelectImage={(imageId) =>
+            setLightboxState((prev) => (prev ? { ...prev, imageId } : null))
+          }
+          onLocateOnMap={(eraId, regionId) => {
+            handleJumpToHistoricalEra(eraId, regionId);
+            if (lightboxState?.imageId) {
+              setHighlightedImageId(lightboxState.imageId);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+
         <footer className="mt-10 border-t border-[#DDD4C4] bg-[#FCF9F3]/70 py-6">
           <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-2 px-4 text-xs text-[#546258] sm:flex-row sm:items-center sm:px-8 lg:px-10">
             <p className="font-serif-editorial text-[#1D2A23]">
-              島嶼風土誌 · 台灣歷史疆域與二十二縣市特產視覺圖鑑
+              島嶼風土誌 · 南島原鄉・台灣歷史疆域與二十二縣市特產視覺圖鑑
             </p>
             <p>
-              行政區界線源自內政部（taiwan-atlas TopoJSON）｜古地圖文獻參考國立臺灣博物館、國立故宮博物院與中研院臺灣百年歷史地圖
+              行政區界線源自內政部（taiwan-atlas TopoJSON）｜古地圖與公眾領域歷史影像參考國立臺灣博物館、荷蘭國家檔案館、東京大學綜合研究博物館與 Wikimedia Commons
             </p>
           </div>
         </footer>

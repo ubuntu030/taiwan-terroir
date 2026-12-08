@@ -5,13 +5,21 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Feather,
   Landmark,
   Lock,
   LockOpen,
+  Maximize2,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
 import type { HistoricalEraProfile, HistoricalRegion } from '../data/historicalEras';
+import {
+  ERA_INDIGENOUS_PERSPECTIVES,
+  getArchiveImageSrc,
+  getEraIndigenousImages,
+  type IndigenousArchiveImage,
+} from '../data/indigenousHistory';
 import { TAIWAN_COUNTIES } from '../data/taiwanCounties';
 import { StampBadge } from './StampBadge';
 
@@ -19,23 +27,38 @@ interface HistoricalDetailPanelProps {
   era: HistoricalEraProfile;
   activeRegion: HistoricalRegion | null;
   isLocked: boolean;
+  highlightedImageId?: string | null;
   onUnlock: () => void;
   onSelectRegion: (regionId: string) => void;
   onHoverRegion: (regionId: string | null) => void;
   onStepRegion: (direction: 'prev' | 'next') => void;
   onJumpToModernCounty: (countyId: string) => void;
+  onOpenLightbox: (imageId: string, contextImages: IndigenousArchiveImage[]) => void;
 }
 
 export function HistoricalDetailPanel({
   era,
   activeRegion,
   isLocked,
+  highlightedImageId,
   onUnlock,
   onSelectRegion,
   onHoverRegion,
   onStepRegion,
   onJumpToModernCounty,
+  onOpenLightbox,
 }: HistoricalDetailPanelProps) {
+  const eraPerspective = ERA_INDIGENOUS_PERSPECTIVES[era.id];
+  const regionNote = activeRegion ? eraPerspective.regionNotes[activeRegion.id] : undefined;
+  const relatedImages = (() => {
+    const base = getEraIndigenousImages(era.id, activeRegion?.id);
+    if (!highlightedImageId) return base;
+    const hit = base.find((img) => img.id === highlightedImageId);
+    if (!hit) return base;
+    return [hit, ...base.filter((img) => img.id !== highlightedImageId)];
+  })();
+  const featuredImages = relatedImages.slice(0, 2);
+
   return (
     <aside
       aria-label={`${era.label}歷史詳情與古地圖考據`}
@@ -198,6 +221,82 @@ export function HistoricalDetailPanel({
               </div>
             </div>
 
+            {/* Indigenous Perspective & Archival Images (Active Region) */}
+            {regionNote && (
+              <div className="mt-5 rounded-xl border border-[#8B3E2F]/30 bg-[#F7F3EB]/85 p-4">
+                <div className="flex items-center gap-1.5">
+                  <Feather className="h-3.5 w-3.5 text-[#8B3E2F]" aria-hidden="true" />
+                  <h3 className="font-serif-editorial text-sm font-bold text-[#1D2A23]">
+                    原住民族歷史視角與圖文考據
+                  </h3>
+                </div>
+
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {regionNote.peoples.map((p) => (
+                    <span
+                      key={p}
+                      className="rounded-md border border-[#8B3E2F]/25 bg-[#FCF9F3] px-2 py-0.5 text-[11px] font-medium text-[#8B3E2F]"
+                    >
+                      {p}
+                    </span>
+                  ))}
+                </div>
+
+                <p className="mt-2.5 text-xs leading-[1.75] text-[#546258]">
+                  {regionNote.summary}
+                </p>
+
+                <div className="mt-2.5 rounded-lg border border-[#DDD4C4] bg-[#FCF9F3] px-3 py-2 text-[11px] text-[#1D2A23]">
+                  <span className="font-semibold text-[#234E3F]">原鄉風土脈絡：</span>
+                  <span className="text-[#546258]">{regionNote.terroirHighlight}</span>
+                </div>
+
+                {featuredImages.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {featuredImages.map((img) => {
+                      const isHighlighted = img.id === highlightedImageId;
+                      return (
+                        <button
+                          key={img.id}
+                          type="button"
+                          onClick={() => onOpenLightbox(img.id, relatedImages)}
+                          className={`group flex w-full cursor-pointer items-center gap-3 rounded-xl border p-2 text-left transition-colors ${
+                            isHighlighted
+                              ? 'border-[#C85A32] bg-[#FCF9F3] ring-1 ring-[#C85A32]/30'
+                              : 'border-[#DDD4C4] bg-[#FCF9F3] hover:border-[#234E3F]'
+                          }`}
+                        >
+                          <img
+                            src={getArchiveImageSrc(img)}
+                            alt={img.title}
+                            loading="lazy"
+                            className="h-16 w-20 shrink-0 rounded-lg border border-[#DDD4C4] object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1 text-[10px]">
+                              <span className="font-display-en font-semibold text-[#C85A32]">
+                                {img.year}
+                              </span>
+                              <span className="inline-flex items-center gap-0.5 text-[#234E3F] group-hover:text-[#C85A32]">
+                                <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                                <span>放大考據</span>
+                              </span>
+                            </div>
+                            <div className="mt-0.5 font-serif-editorial text-xs font-bold text-[#1D2A23] line-clamp-1">
+                              {img.title}
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-[#546258] line-clamp-2">
+                              {img.shortCaption}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Modern County Time-Travel Links */}
             <div className="mt-5 border-t border-[#DDD4C4] pt-4">
               <div className="mb-2 flex items-center justify-between">
@@ -284,6 +383,66 @@ export function HistoricalDetailPanel({
                   </li>
                 ))}
               </ol>
+            </div>
+
+            {/* Indigenous Perspective & Archival Images (Era Overview) */}
+            <div className="mt-5 rounded-xl border border-[#8B3E2F]/30 bg-[#F7F3EB]/85 p-4">
+              <div className="flex items-center gap-1.5">
+                <Feather className="h-3.5 w-3.5 text-[#8B3E2F]" aria-hidden="true" />
+                <h3 className="font-serif-editorial text-sm font-bold text-[#1D2A23]">
+                  原住民族歷史視角與圖文考據
+                </h3>
+              </div>
+              <p className="mt-1.5 font-serif-editorial text-xs font-bold text-[#8B3E2F]">
+                {eraPerspective.headline}
+              </p>
+              <p className="mt-1.5 text-xs leading-[1.75] text-[#546258]">
+                {eraPerspective.summary}
+              </p>
+              <ul className="mt-2.5 space-y-1 border-l border-[#8B3E2F]/35 pl-2.5 text-[11px] text-[#546258]">
+                {eraPerspective.keyShifts.map((shift) => (
+                  <li key={shift} className="leading-relaxed">
+                    {shift}
+                  </li>
+                ))}
+              </ul>
+
+              {featuredImages.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {featuredImages.map((img) => (
+                    <button
+                      key={img.id}
+                      type="button"
+                      onClick={() => onOpenLightbox(img.id, relatedImages)}
+                      className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[#DDD4C4] bg-[#FCF9F3] p-2 text-left transition-colors hover:border-[#234E3F]"
+                    >
+                      <img
+                        src={getArchiveImageSrc(img)}
+                        alt={img.title}
+                        loading="lazy"
+                        className="h-16 w-20 shrink-0 rounded-lg border border-[#DDD4C4] object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1 text-[10px]">
+                          <span className="font-display-en font-semibold text-[#C85A32]">
+                            {img.year}
+                          </span>
+                          <span className="inline-flex items-center gap-0.5 text-[#234E3F] group-hover:text-[#C85A32]">
+                            <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                            <span>放大考據</span>
+                          </span>
+                        </div>
+                        <div className="mt-0.5 font-serif-editorial text-xs font-bold text-[#1D2A23] line-clamp-1">
+                          {img.title}
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-[#546258] line-clamp-2">
+                          {img.shortCaption}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Traceable Historical Maps */}
