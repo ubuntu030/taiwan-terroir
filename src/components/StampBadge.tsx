@@ -4,13 +4,13 @@ interface StampBadgeProps {
   size?: 'sm' | 'md';
 }
 
-export function StampBadge({ text, color = '#C85A32', size = 'md' }: StampBadgeProps) {
+export function StampBadge({ text, color = '#B34B24', size = 'md' }: StampBadgeProps) {
   const dims = size === 'sm' ? 'w-9 h-9 text-[11px]' : 'w-12 h-12 text-xs';
   const chars = Array.from(text).slice(0, 2);
 
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-[5px] border-2 font-serif-editorial font-bold tracking-[0.08em] select-none -rotate-3 ${dims}`}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded border-2 font-serif-editorial font-bold tracking-[0.08em] select-none -rotate-3 ${dims}`}
       style={{
         borderColor: color,
         color,

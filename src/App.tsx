@@ -252,9 +252,9 @@ export function App() {
           {isModern ? (
             <>
               {hasActiveFilter && matchingCounties.length === 0 && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C85A32]/40 bg-[#FCF9F3] px-4 py-3 text-sm text-[#1D2A23]">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-terracotta/40 bg-ivory px-4 py-3 text-sm text-ink">
                   <span>
-                    找不到符合「<strong className="text-[#C85A32]">{searchQuery}</strong>」的縣市或特產。
+                    找不到符合「<strong className="text-terracotta">{searchQuery}</strong>」的縣市或特產。
                   </span>
                   <button
                     type="button"
@@ -262,7 +262,7 @@ export function App() {
                       setSearchQuery('');
                       setSelectedRegion('all');
                     }}
-                    className="cursor-pointer rounded-full border border-[#DDD4C4] bg-[#F7F3EB] px-3 py-1 text-xs font-medium text-[#1D2A23] hover:border-[#234E3F]"
+                    className="cursor-pointer rounded-lg border border-sand bg-washi px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-forest"
                   >
                     重設篩選條件
                   </button>
@@ -395,9 +395,9 @@ export function App() {
           }}
         />
 
-        <footer className="mt-10 border-t border-[#DDD4C4] bg-[#FCF9F3]/70 py-6">
-          <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-2 px-4 text-xs text-[#546258] sm:flex-row sm:items-center sm:px-8 lg:px-10">
-            <p className="font-serif-editorial text-[#1D2A23]">
+        <footer className="mt-10 border-t border-sand bg-ivory/70 py-6">
+          <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-2 px-4 text-xs text-ink-muted sm:flex-row sm:items-center sm:px-8 lg:px-10">
+            <p className="font-serif-editorial text-ink">
               島嶼風土誌 · 南島原鄉・台灣歷史疆域與二十二縣市特產視覺圖鑑
             </p>
             <p>

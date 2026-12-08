@@ -24,22 +24,28 @@ export function EditorialHeader({
   totalCount,
 }: EditorialHeaderProps) {
   const isModern = selectedEra === 'modern';
+  const isAustronesian = selectedEra === 'austronesian';
   const currentEra = !isModern ? HISTORICAL_ERA_MAP[selectedEra] : null;
   const isFiltered = selectedRegion !== 'all' || searchQuery.trim().length > 0;
+  const accentTextClass = isModern
+    ? 'text-terracotta'
+    : isAustronesian
+      ? 'text-austronesian'
+      : 'text-archival';
 
   return (
-    <header className="border-b border-[#DDD4C4] bg-[#FCF9F3]/80 backdrop-blur-sm">
+    <header className="border-b border-sand bg-ivory/80 backdrop-blur-sm">
       <div className="mx-auto max-w-[1380px] px-4 pt-6 pb-5 sm:px-8 lg:px-10">
         {/* Top Masthead Metadata */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD4C4]/80 pb-3 text-[11px] tracking-[0.2em] text-[#546258] uppercase">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand/80 pb-3 text-[11px] tracking-[0.2em] text-ink-muted uppercase">
           <div className="flex items-center gap-2 font-display-en text-xs font-semibold tracking-[0.22em]">
-            <Compass className="h-3.5 w-3.5 text-[#C85A32]" aria-hidden="true" />
+            <Compass className={`h-3.5 w-3.5 ${accentTextClass}`} aria-hidden="true" />
             <span>VOL. 01 · FORMOSA TERROIR &amp; HISTORICAL ATLAS</span>
           </div>
           <div className="flex items-center gap-4 text-[11px] font-medium tracking-[0.12em]">
             <span>台灣歷史疆域 × 二十二縣市風土特產誌</span>
-            <span className="hidden text-[#DDD4C4] sm:inline">|</span>
-            <span className="hidden text-[#234E3F] sm:inline">
+            <span className="hidden text-sand sm:inline">|</span>
+            <span className="hidden tabular-nums text-forest sm:inline">
               7 大歷史時期 · 原住民族跨時代圖文典藏 · {totalCount} 縣市風物
             </span>
           </div>
@@ -49,14 +55,14 @@ export function EditorialHeader({
         <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex items-baseline gap-3">
-              <h1 className="font-serif-editorial text-3xl font-bold tracking-[0.06em] text-[#1D2A23] sm:text-4xl lg:text-[2.65rem]">
+              <h1 className="font-serif-editorial text-3xl font-bold tracking-[0.06em] text-ink sm:text-4xl lg:text-[2.65rem]">
                 島嶼風土誌
               </h1>
-              <span className="font-display-en text-lg italic text-[#C85A32] sm:text-xl">
+              <span className={`font-display-en tabular-nums text-lg italic sm:text-xl ${accentTextClass}`}>
                 {isModern ? 'Taiwan Local Specialties' : `${currentEra?.years} · Historical Maps`}
               </span>
             </div>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#546258] sm:text-[15px]">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-[15px]">
               {isModern
                 ? '游標輕移至島嶼各縣市，看行政區輪廓上浮綻放，細讀山海地形、風土標語與在地世代傳承的代表特產；或切換時光軸回溯南島源流、明清與日治歷史輿圖。'
                 : `${currentEra?.label}（${currentEra?.years}）：${currentEra?.subtitle}。滑鼠移過地圖轄區可上浮放大並查閱當代治所、物產與可追溯古地圖文獻。`}
@@ -71,7 +77,7 @@ export function EditorialHeader({
               </label>
               <div className="relative flex items-center">
                 <Search
-                  className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#546258]"
+                  className="pointer-events-none absolute left-3.5 h-4 w-4 text-ink-muted"
                   aria-hidden="true"
                 />
                 <input
@@ -80,14 +86,14 @@ export function EditorialHeader({
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="搜尋縣市、特產或族群（如：烏龍、西拉雅、泰雅、飛魚）"
-                  className="w-full rounded-full border border-[#DDD4C4] bg-[#F7F3EB]/80 py-2.5 pr-9 pl-10 text-sm text-[#1D2A23] placeholder:text-[#546258]/70 transition-colors duration-200 focus:border-[#234E3F] focus:bg-[#FCF9F3]"
+                  className="w-full rounded-full border border-sand bg-washi/80 py-2.5 pr-9 pl-10 text-sm text-ink placeholder:text-ink-muted/70 transition-colors duration-200 focus:border-forest focus:bg-ivory"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => onSearchChange('')}
                     aria-label="清除搜尋內容"
-                    className="absolute right-2.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#546258] transition-colors hover:bg-[#DDD4C4]/50 hover:text-[#1D2A23]"
+                    className="absolute right-2.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-sand/50 hover:text-ink"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -96,13 +102,13 @@ export function EditorialHeader({
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-[#DDD4C4] bg-[#F7F3EB] px-3.5 py-2 text-xs text-[#546258]">
-                體制：<strong className="text-[#1D2A23]">{currentEra?.systemTitle}</strong>
+              <span className="rounded border border-sand bg-washi px-3 py-1.5 text-xs text-ink-muted">
+                體制：<strong className="text-ink">{currentEra?.systemTitle}</strong>
               </span>
               <button
                 type="button"
                 onClick={() => onSelectEra('modern')}
-                className="cursor-pointer rounded-full bg-[#234E3F] px-4 py-2 text-xs font-medium text-[#FCF9F3] shadow-sm transition-colors hover:bg-[#1B3D31]"
+                className="cursor-pointer rounded-lg bg-forest px-4 py-2 text-xs font-medium text-ivory shadow-editorial-sm transition-colors hover:bg-forest-deep"
               >
                 回到現代 22 縣市特產
               </button>
@@ -124,14 +130,14 @@ export function EditorialHeader({
                     onClick={() => onSelectRegion(tab.id)}
                     className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium tracking-[0.06em] transition-all duration-200 sm:text-[13px] ${
                       active
-                        ? 'bg-[#234E3F] text-[#FCF9F3] shadow-sm'
-                        : 'border border-[#DDD4C4] bg-[#FCF9F3] text-[#546258] hover:border-[#234E3F]/50 hover:text-[#1D2A23]'
+                        ? 'bg-forest text-ivory shadow-editorial-sm'
+                        : 'border border-sand bg-ivory text-ink-muted hover:border-forest/50 hover:text-ink'
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
                       className={`ml-1.5 hidden font-display-en text-[10px] tracking-[0.14em] sm:inline ${
-                        active ? 'text-[#FCF9F3]/75' : 'text-[#546258]/60'
+                        active ? 'text-ivory/80' : 'text-ink-muted/70'
                       }`}
                     >
                       {tab.en}
@@ -141,11 +147,11 @@ export function EditorialHeader({
               })}
             </nav>
 
-            <div className="flex items-center gap-2 text-xs text-[#546258]">
-              <span>
+            <div className="flex items-center gap-2 text-xs text-ink-muted">
+              <span className="tabular-nums">
                 {isFiltered ? (
                   <>
-                    符合條件：<strong className="font-semibold text-[#C85A32]">{matchedCount}</strong> / {totalCount} 縣市
+                    符合條件：<strong className="font-semibold text-terracotta">{matchedCount}</strong> / {totalCount} 縣市
                   </>
                 ) : (
                   'Hover 上浮預覽 · Click 鎖定細看'

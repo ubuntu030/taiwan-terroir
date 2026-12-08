@@ -90,16 +90,16 @@ export function TaiwanMap({
   return (
     <section
       aria-label="台灣二十二縣市互動風土地圖"
-      className="relative flex flex-col justify-between rounded-2xl border border-[#DDD4C4] bg-[#FCF9F3] p-4 shadow-[0_12px_36px_-18px_rgba(29,42,35,0.18)] sm:p-6"
+      className="relative flex flex-col justify-between rounded-xl border border-sand bg-ivory p-4 shadow-editorial-sm sm:p-6"
     >
       {/* Top Map Caption */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#546258]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
         <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#C85A32]" aria-hidden="true" />
-          <span className="font-medium tracking-[0.08em] text-[#1D2A23]">
+          <span className="inline-block h-2 w-2 rounded-full bg-terracotta" aria-hidden="true" />
+          <span className="font-medium tracking-[0.08em] text-ink">
             FORMOSA INTERACTIVE ATLAS
           </span>
-          <span className="hidden text-[#DDD4C4] sm:inline">·</span>
+          <span className="hidden text-sand sm:inline">·</span>
           <span className="hidden sm:inline">內政部行政區界線</span>
         </div>
 
@@ -108,7 +108,7 @@ export function TaiwanMap({
             <button
               type="button"
               onClick={onClearLock}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C85A32]/40 bg-[#C85A32]/10 px-2.5 py-1 text-[11px] font-medium text-[#C85A32] transition-colors hover:bg-[#C85A32]/20"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-terracotta/40 bg-terracotta/10 px-2.5 py-1 text-[11px] font-medium text-terracotta transition-colors hover:bg-terracotta/20"
             >
               <Lock className="h-3 w-3" aria-hidden="true" />
               <span>已鎖定縣市 · 點此解除</span>
@@ -388,14 +388,14 @@ export function TaiwanMap({
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={tooltipStyle}
-              className="pointer-events-none absolute z-30 hidden w-60 rounded-xl border border-[#DDD4C4] bg-[#FCF9F3]/95 p-3.5 shadow-[0_14px_32px_-8px_rgba(29,42,35,0.24)] backdrop-blur-md md:block"
+              className="pointer-events-none absolute z-30 hidden w-60 rounded-xl border border-sand bg-ivory/95 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="block text-[10px] font-medium tracking-[0.14em] text-[#546258] uppercase">
+                  <span className="block text-[10px] font-medium tracking-[0.14em] text-ink-muted uppercase">
                     {hoveredShape.profile.regionLabel}
                   </span>
-                  <h3 className="mt-0.5 font-serif-editorial text-lg font-bold text-[#1D2A23]">
+                  <h3 className="mt-0.5 font-serif-editorial text-lg font-bold text-ink">
                     {hoveredShape.profile.displayName}
                   </h3>
                 </div>
@@ -406,20 +406,20 @@ export function TaiwanMap({
                 />
               </div>
 
-              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#546258]">
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-muted">
                 {hoveredShape.profile.tagline}
               </p>
 
-              <div className="mt-2.5 border-t border-[#DDD4C4]/70 pt-2">
-                <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold tracking-[0.08em] text-[#234E3F]">
-                  <Sparkles className="h-3 w-3 text-[#C85A32]" aria-hidden="true" />
+              <div className="mt-2.5 border-t border-sand/70 pt-2">
+                <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold tracking-[0.08em] text-forest">
+                  <Sparkles className="h-3 w-3 text-terracotta" aria-hidden="true" />
                   <span>代表特產</span>
                 </div>
                 <ul className="flex flex-wrap gap-1">
                   {hoveredShape.profile.specialties.map((item) => (
                     <li
                       key={item.name}
-                      className="rounded-md border border-[#DDD4C4] bg-[#F7F3EB] px-1.5 py-0.5 text-[11px] font-medium text-[#1D2A23]"
+                      className="rounded border border-sand bg-washi px-1.5 py-0.5 text-[11px] font-medium text-ink"
                     >
                       {item.name}
                     </li>
@@ -432,24 +432,30 @@ export function TaiwanMap({
       </div>
 
       {/* Bottom Legend Bar */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#DDD4C4]/80 pt-3 text-[11px] text-[#546258]">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-sand/80 pt-3 text-[11px] text-ink-muted">
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm border border-[#546258]/50 bg-[#E1E5DA]" />
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm border border-ink-muted/50"
+              style={{ backgroundColor: '#E1E5DA' }}
+            />
             一般縣市
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#C85A32]" />
+            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-terracotta" />
             上浮焦點 / 鎖定中
           </span>
           {hasActiveFilter && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-sm border border-[#234E3F]/50 bg-[#C9D8CD]" />
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-sm border border-forest/50"
+                style={{ backgroundColor: '#C9D8CD' }}
+              />
               篩選符合
             </span>
           )}
         </div>
-        <span className="font-display-en tracking-[0.12em]">
+        <span className="font-display-en tabular-nums tracking-[0.12em]">
           21°53′N – 26°22′N · TAIWAN
         </span>
       </div>

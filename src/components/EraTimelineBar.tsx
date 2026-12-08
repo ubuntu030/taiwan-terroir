@@ -7,19 +7,26 @@ interface EraTimelineBarProps {
 }
 
 export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps) {
+  const iconAccentClass =
+    selectedEra === 'modern'
+      ? 'text-terracotta'
+      : selectedEra === 'austronesian'
+        ? 'text-austronesian'
+        : 'text-archival';
+
   return (
     <section
       aria-label="台灣歷史地圖時光軸"
-      className="border-b border-[#DDD4C4] bg-[#F7F3EB]/95"
+      className="border-b border-sand bg-washi/95"
     >
       <div className="mx-auto max-w-[1380px] px-4 py-3 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#546258] shrink-0">
-            <History className="h-3.5 w-3.5 text-[#C85A32]" aria-hidden="true" />
-            <span className="font-serif-editorial font-bold tracking-[0.06em] text-[#1D2A23]">
+          <div className="flex shrink-0 items-center gap-2 text-xs font-medium text-ink-muted">
+            <History className={`h-3.5 w-3.5 ${iconAccentClass}`} aria-hidden="true" />
+            <span className="font-serif-editorial font-bold tracking-[0.06em] text-ink">
               時光軸・疆域演變
             </span>
-            <span className="hidden text-[#DDD4C4] sm:inline">|</span>
+            <span className="hidden text-sand sm:inline">|</span>
             <span className="hidden text-[11px] sm:inline">
               點選朝代切換歷史輿圖與古地圖考據
             </span>
@@ -40,25 +47,25 @@ export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => onSelectEra(item.id)}
-                  className={`group relative flex cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-left transition-all duration-200 ${
+                  className={`group relative flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-left transition-all duration-200 ${
                     isActive
                       ? isModern
-                        ? 'bg-[#234E3F] text-[#FCF9F3] shadow-sm'
+                        ? 'bg-forest text-ivory shadow-editorial-sm'
                         : isAustronesian
-                          ? 'bg-[#8B3E2F] text-[#FCF9F3] shadow-sm'
-                          : 'bg-[#C85A32] text-[#FCF9F3] shadow-sm'
+                          ? 'bg-austronesian text-ivory shadow-editorial-sm'
+                          : 'bg-archival text-ivory shadow-editorial-sm'
                       : isAustronesian
-                        ? 'border border-[#8B3E2F]/35 bg-[#FCF9F3] text-[#1D2A23] hover:border-[#8B3E2F] hover:bg-[#FCF9F3]'
-                        : 'border border-[#DDD4C4] bg-[#FCF9F3] text-[#1D2A23] hover:border-[#C85A32]/60 hover:bg-[#FCF9F3]'
+                        ? 'border border-austronesian/35 bg-ivory text-ink hover:border-austronesian hover:bg-ivory'
+                        : 'border border-sand bg-ivory text-ink hover:border-archival/60 hover:bg-ivory'
                   }`}
                 >
                   <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] font-semibold tabular-nums ${
                       isActive
-                        ? 'bg-[#FCF9F3]/20 text-[#FCF9F3]'
+                        ? 'bg-ivory/20 text-ivory'
                         : isAustronesian
-                          ? 'bg-[#8B3E2F]/12 text-[#8B3E2F]'
-                          : 'bg-[#F7F3EB] text-[#546258]'
+                          ? 'bg-austronesian/12 text-austronesian'
+                          : 'bg-washi text-ink-muted'
                     }`}
                   >
                     {isModern ? (
@@ -74,8 +81,8 @@ export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps
                       {item.shortLabel}
                     </span>
                     <span
-                      className={`font-display-en text-[10px] tracking-[0.06em] ${
-                        isActive ? 'text-[#FCF9F3]/85' : 'text-[#546258]'
+                      className={`font-display-en tabular-nums text-[10px] tracking-[0.06em] ${
+                        isActive ? 'text-ivory/85' : 'text-ink-muted'
                       }`}
                     >
                       {item.years}

@@ -16,21 +16,27 @@ export function HistoricalEraIndex({
   onHoverRegion,
   onSelectRegion,
 }: HistoricalEraIndexProps) {
+  const isAustronesian = era.id === 'austronesian';
+  const activeCardClass = isAustronesian
+    ? 'bg-austronesian text-ivory shadow-editorial-sm'
+    : 'bg-archival text-ivory shadow-editorial-sm';
+  const eraAccentTextClass = isAustronesian ? 'text-austronesian' : 'text-archival';
+
   return (
     <section
       aria-label={`${era.label}轄區索引與古地圖典藏`}
-      className="mt-8 rounded-2xl border border-[#DDD4C4] bg-[#FCF9F3] p-5 shadow-[0_8px_28px_-16px_rgba(29,42,35,0.12)] sm:p-7"
+      className="mt-8 rounded-xl border border-sand bg-ivory p-5 shadow-editorial-sm sm:p-7"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DDD4C4] pb-3.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-sand pb-3.5">
         <div>
-          <h2 className="font-serif-editorial text-xl font-bold tracking-[0.05em] text-[#1D2A23]">
+          <h2 className="font-serif-editorial text-xl font-bold tracking-[0.05em] text-ink">
             {era.label}・轄區與古地圖文獻目錄
           </h2>
-          <p className="mt-0.5 text-xs text-[#546258]">
+          <p className="mt-0.5 text-xs text-ink-muted">
             點選轄區標籤可直接於地圖上浮定位，或透過下方館藏連結追蹤原始歷史地圖圖檔。
           </p>
         </div>
-        <span className="font-display-en text-xs tracking-[0.16em] text-[#546258] uppercase">
+        <span className="font-display-en tabular-nums text-xs tracking-[0.16em] text-ink-muted uppercase">
           {era.years} · ARCHIVE INDEX
         </span>
       </div>
@@ -38,7 +44,7 @@ export function HistoricalEraIndex({
       <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Regions Grid */}
         <div className="lg:col-span-7">
-          <h3 className="mb-3 font-serif-editorial text-sm font-bold text-[#234E3F]">
+          <h3 className="mb-3 tabular-nums font-serif-editorial text-sm font-bold text-forest">
             本時期行政疆域與勢力範圍（{era.regions.length} 區）
           </h3>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -52,10 +58,10 @@ export function HistoricalEraIndex({
                   onMouseLeave={() => onHoverRegion(null)}
                   onClick={() => onSelectRegion(region.id)}
                   aria-pressed={region.id === lockedRegionId}
-                  className={`flex cursor-pointer flex-col items-start rounded-xl p-3 text-left transition-all duration-150 ${
+                  className={`flex cursor-pointer flex-col items-start rounded-lg p-3 text-left transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#C85A32] text-[#FCF9F3] shadow-sm'
-                      : 'border border-[#DDD4C4] bg-[#F7F3EB]/75 text-[#1D2A23] hover:border-[#234E3F] hover:bg-[#FCF9F3]'
+                      ? activeCardClass
+                      : 'border border-sand bg-washi/75 text-ink hover:border-forest hover:bg-ivory'
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
@@ -65,8 +71,8 @@ export function HistoricalEraIndex({
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
                         isActive
-                          ? 'bg-[#FCF9F3]/20 text-[#FCF9F3]'
-                          : 'bg-[#FCF9F3] text-[#546258]'
+                          ? 'bg-ivory/20 text-ivory'
+                          : 'bg-ivory text-ink-muted'
                       }`}
                     >
                       {region.stampText}
@@ -74,7 +80,7 @@ export function HistoricalEraIndex({
                   </div>
                   <span
                     className={`mt-1 text-[11px] line-clamp-1 ${
-                      isActive ? 'text-[#FCF9F3]/85' : 'text-[#546258]'
+                      isActive ? 'text-ivory/85' : 'text-ink-muted'
                     }`}
                   >
                     治所：{region.seat}
@@ -88,8 +94,8 @@ export function HistoricalEraIndex({
         {/* Traceable Maps Box */}
         <div className="lg:col-span-5">
           <div className="mb-3 flex items-center gap-1.5">
-            <BookOpen className="h-4 w-4 text-[#C85A32]" aria-hidden="true" />
-            <h3 className="font-serif-editorial text-sm font-bold text-[#234E3F]">
+            <BookOpen className={`h-4 w-4 ${eraAccentTextClass}`} aria-hidden="true" />
+            <h3 className="font-serif-editorial text-sm font-bold text-forest">
               可追溯原始古地圖典藏來源
             </h3>
           </div>
@@ -97,22 +103,24 @@ export function HistoricalEraIndex({
             {era.traceableMaps.map((doc) => (
               <div
                 key={doc.title}
-                className="rounded-xl border border-[#DDD4C4] bg-[#F7F3EB]/70 p-3.5"
+                className="rounded-lg border border-sand bg-washi/70 p-3.5"
               >
-                <div className="font-serif-editorial text-xs font-bold text-[#1D2A23]">
+                <div className="font-serif-editorial text-xs font-bold text-ink">
                   {doc.title}
                 </div>
-                <div className="mt-1 text-[11px] text-[#546258]">
+                <div className="mt-1 text-[11px] text-ink-muted">
                   繪製者／機構：{doc.cartographer}
                 </div>
-                <div className="text-[11px] text-[#546258]">
+                <div className="text-[11px] text-ink-muted">
                   現藏單位：{doc.archive}
                 </div>
                 <a
                   href={doc.referenceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#234E3F] underline decoration-[#234E3F]/40 underline-offset-2 hover:text-[#C85A32]"
+                  className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-forest underline decoration-forest/40 underline-offset-2 transition-colors ${
+                    isAustronesian ? 'hover:text-austronesian' : 'hover:text-archival'
+                  }`}
                 >
                   <span>{doc.referenceLabel}</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />

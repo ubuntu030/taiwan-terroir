@@ -6,30 +6,39 @@
   --color-ink: #1D2A23;
   --color-ink-muted: #546258;
   --color-forest: #234E3F;
-  --color-terracotta: #C85A32;
+  --color-forest-deep: #1B3D31;
+  --color-terracotta: #B34B24;
+  --color-terracotta-warm: #C85A32;
+  --color-archival: #7A5C38;
+  --color-austronesian: #8B3E2F;
   --color-sand: #DDD4C4;
   --color-sand-strong: #C9BDAA;
+  --color-destructive: #B91C1C;
+
+  --shadow-editorial-sm: 0 1px 2px rgba(29, 42, 35, 0.05);
+  --shadow-editorial-md: 0 4px 12px rgba(29, 42, 35, 0.07);
+  --shadow-editorial-lg: 0 12px 28px rgba(29, 42, 35, 0.12);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #F7F3EB;
-    color: #1D2A23;
+    background-color: var(--color-washi);
+    color: var(--color-ink);
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #F7F3EB;
+    background-color: var(--color-washi);
     background-image:
       radial-gradient(circle at 15% 10%, rgba(35, 78, 63, 0.045) 0%, transparent 45%),
-      radial-gradient(circle at 88% 82%, rgba(200, 90, 50, 0.05) 0%, transparent 42%);
+      radial-gradient(circle at 88% 82%, rgba(179, 75, 36, 0.05) 0%, transparent 42%);
   }
 
   :focus-visible {
-    outline: 2px solid #234E3F;
+    outline: 2px solid var(--color-forest);
     outline-offset: 2px;
   }
 }

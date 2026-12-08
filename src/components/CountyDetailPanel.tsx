@@ -80,7 +80,7 @@ export function CountyDetailPanel({
   return (
     <aside
       aria-label="縣市特色與特產詳情"
-      className="flex flex-col rounded-2xl border border-[#DDD4C4] bg-[#FCF9F3] p-5 shadow-[0_12px_36px_-18px_rgba(29,42,35,0.18)] sm:p-7"
+      className="flex flex-col rounded-xl border border-sand bg-ivory p-5 shadow-editorial-md sm:p-7"
     >
       <AnimatePresence mode="wait">
         {activeCounty ? (
@@ -93,19 +93,19 @@ export function CountyDetailPanel({
             className="flex h-full flex-col"
           >
             {/* Top Status & Stepper Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD4C4]/80 pb-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand/80 pb-3.5">
               <div className="flex items-center gap-2">
                 {isLocked ? (
                   <button
                     type="button"
                     onClick={onUnlock}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#234E3F]/30 bg-[#234E3F]/10 px-3 py-1 text-xs font-medium text-[#234E3F] transition-colors hover:bg-[#234E3F]/15"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-forest/30 bg-forest/10 px-2.5 py-1 text-xs font-medium text-forest transition-colors hover:bg-forest/15"
                   >
                     <Lock className="h-3 w-3" aria-hidden="true" />
                     <span>已鎖定 · 點此解除</span>
                   </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C85A32]/30 bg-[#C85A32]/10 px-3 py-1 text-xs font-medium text-[#C85A32]">
+                  <span className="inline-flex items-center gap-1.5 rounded border border-terracotta/30 bg-terracotta/10 px-2.5 py-1 text-xs font-medium text-terracotta">
                     <LockOpen className="h-3 w-3" aria-hidden="true" />
                     <span>
                       {isPreviewOverLock ? '即時切換預覽' : '即時預覽 · 點擊地圖可鎖定'}
@@ -119,7 +119,7 @@ export function CountyDetailPanel({
                   type="button"
                   onClick={() => onStepCounty('prev')}
                   aria-label="上一個縣市"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#DDD4C4] bg-[#F7F3EB] text-[#1D2A23] transition-colors hover:border-[#234E3F] hover:bg-[#234E3F] hover:text-[#FCF9F3]"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-sand bg-washi text-ink transition-colors hover:border-forest hover:bg-forest hover:text-ivory"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -127,7 +127,7 @@ export function CountyDetailPanel({
                   type="button"
                   onClick={() => onStepCounty('next')}
                   aria-label="下一個縣市"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#DDD4C4] bg-[#F7F3EB] text-[#1D2A23] transition-colors hover:border-[#234E3F] hover:bg-[#234E3F] hover:text-[#FCF9F3]"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-sand bg-washi text-ink transition-colors hover:border-forest hover:bg-forest hover:text-ivory"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -143,14 +143,14 @@ export function CountyDetailPanel({
                     style={{ backgroundColor: activeCounty.accentColor }}
                     aria-hidden="true"
                   />
-                  <span className="text-xs font-medium tracking-[0.12em] text-[#546258]">
+                  <span className="text-xs font-medium tracking-[0.12em] text-ink-muted">
                     {activeCounty.regionLabel}
                   </span>
                 </div>
-                <h2 className="mt-1.5 font-serif-editorial text-3xl font-bold tracking-[0.04em] text-[#1D2A23] sm:text-[2.1rem]">
+                <h2 className="mt-1.5 font-serif-editorial text-3xl font-bold tracking-[0.04em] text-ink sm:text-[2.1rem]">
                   {activeCounty.displayName}
                 </h2>
-                <p className="font-display-en text-base italic tracking-[0.06em] text-[#546258]">
+                <p className="font-display-en text-base italic tracking-[0.06em] text-ink-muted">
                   {activeCounty.englishName}
                 </p>
               </div>
@@ -164,14 +164,14 @@ export function CountyDetailPanel({
 
             {/* Tagline Quote */}
             <blockquote
-              className="mt-4 border-l-2 pl-3.5 font-serif-editorial text-[15px] leading-relaxed font-medium text-[#1D2A23]"
+              className="mt-4 border-l-2 pl-3.5 font-serif-editorial text-[15px] leading-relaxed font-medium text-ink"
               style={{ borderColor: activeCounty.accentColor }}
             >
               {activeCounty.tagline}
             </blockquote>
 
             {/* Cultural Overview */}
-            <p className="mt-3.5 text-sm leading-[1.75] text-[#546258]">
+            <p className="mt-3.5 text-sm leading-[1.75] text-ink-muted">
               {activeCounty.overview}
             </p>
 
@@ -180,24 +180,24 @@ export function CountyDetailPanel({
               {activeCounty.landmarks.map((place) => (
                 <span
                   key={place}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#DDD4C4] bg-[#F7F3EB] px-2.5 py-1 text-xs text-[#546258]"
+                  className="inline-flex items-center gap-1 rounded border border-sand bg-washi px-2.5 py-1 text-xs text-ink-muted"
                 >
-                  <MapPin className="h-3 w-3 text-[#C85A32]" aria-hidden="true" />
+                  <MapPin className="h-3 w-3 text-terracotta" aria-hidden="true" />
                   <span>{place}</span>
                 </span>
               ))}
             </div>
 
             {/* Specialties Section */}
-            <div className="mt-6 border-t border-[#DDD4C4] pt-5">
+            <div className="mt-6 border-t border-sand pt-5">
               <div className="mb-3.5 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#C85A32]" aria-hidden="true" />
-                  <h3 className="font-serif-editorial text-base font-bold tracking-[0.06em] text-[#1D2A23]">
+                  <Sparkles className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                  <h3 className="font-serif-editorial text-base font-bold tracking-[0.06em] text-ink">
                     在地代表特產
                   </h3>
                 </div>
-                <span className="font-display-en text-xs tracking-[0.14em] text-[#546258] uppercase">
+                <span className="font-display-en tabular-nums text-xs tracking-[0.14em] text-ink-muted uppercase">
                   {activeCounty.specialties.length} Curated Items
                 </span>
               </div>
@@ -206,12 +206,12 @@ export function CountyDetailPanel({
                 {activeCounty.specialties.map((item) => (
                   <article
                     key={item.name}
-                    className="group flex flex-col justify-between rounded-xl border border-[#DDD4C4] bg-[#F7F3EB]/75 p-3.5 transition-colors duration-200 hover:border-[#234E3F]/45 hover:bg-[#FCF9F3]"
+                    className="group flex flex-col justify-between rounded-lg border border-sand bg-washi/75 p-3.5 transition-colors duration-200 hover:border-forest/45 hover:bg-ivory"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium"
                           style={{
                             backgroundColor: `${activeCounty.accentColor}16`,
                             color: activeCounty.accentColor,
@@ -220,18 +220,18 @@ export function CountyDetailPanel({
                           <SpecialtyIcon category={item.category} className="h-3 w-3" />
                           <span>{item.category}</span>
                         </span>
-                        <span className="text-[11px] text-[#546258]">{item.season}</span>
+                        <span className="text-[11px] text-ink-muted">{item.season}</span>
                       </div>
 
-                      <h4 className="mt-2 font-serif-editorial text-[15px] font-bold text-[#1D2A23]">
+                      <h4 className="mt-2 font-serif-editorial text-[15px] font-bold text-ink">
                         {item.name}
                       </h4>
 
-                      <p className="mt-1 text-[11px] font-medium tracking-[0.04em] text-[#C85A32]">
+                      <p className="mt-1 text-[11px] font-medium tracking-[0.04em] text-terracotta">
                         {item.flavorNote}
                       </p>
 
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#546258]">
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                         {item.description}
                       </p>
                     </div>
@@ -242,10 +242,10 @@ export function CountyDetailPanel({
 
             {/* Indigenous Traditional Territory & Terroir */}
             {indigenousProfile && (
-              <div className="mt-5 rounded-xl border border-[#8B3E2F]/30 bg-[#F7F3EB]/85 p-4">
+              <div className="mt-5 rounded-xl border border-austronesian/30 bg-washi/85 p-4">
                 <div className="flex items-center gap-1.5">
-                  <Feather className="h-3.5 w-3.5 text-[#8B3E2F]" aria-hidden="true" />
-                  <h3 className="font-serif-editorial text-sm font-bold text-[#1D2A23]">
+                  <Feather className="h-3.5 w-3.5 text-austronesian" aria-hidden="true" />
+                  <h3 className="font-serif-editorial text-sm font-bold text-ink">
                     原住民族傳統領域與原鄉風物
                   </h3>
                 </div>
@@ -254,28 +254,28 @@ export function CountyDetailPanel({
                   {indigenousProfile.peoples.map((p) => (
                     <span
                       key={p}
-                      className="rounded-md border border-[#8B3E2F]/25 bg-[#FCF9F3] px-2 py-0.5 text-[11px] font-medium text-[#8B3E2F]"
+                      className="rounded border border-austronesian/25 bg-ivory px-2 py-0.5 text-[11px] font-medium text-austronesian"
                     >
                       {p}
                     </span>
                   ))}
                 </div>
 
-                <p className="mt-2 font-serif-editorial text-xs font-bold text-[#234E3F]">
+                <p className="mt-2 font-serif-editorial text-xs font-bold text-forest">
                   {indigenousProfile.heritageHeadline}
                 </p>
 
-                <p className="mt-1.5 text-xs leading-[1.75] text-[#546258]">
+                <p className="mt-1.5 text-xs leading-[1.75] text-ink-muted">
                   {indigenousProfile.culturalMemory}
                 </p>
 
                 {indigenousProfile.terroirItems.map((item) => (
                   <div
                     key={item.name}
-                    className="mt-2.5 rounded-lg border border-[#DDD4C4] bg-[#FCF9F3] px-3 py-2 text-[11px]"
+                    className="mt-2.5 rounded-lg border border-sand bg-ivory px-3 py-2 text-[11px]"
                   >
-                    <div className="font-semibold text-[#1D2A23]">{item.name}</div>
-                    <p className="mt-0.5 leading-relaxed text-[#546258]">{item.note}</p>
+                    <div className="font-semibold text-ink">{item.name}</div>
+                    <p className="mt-0.5 leading-relaxed text-ink-muted">{item.note}</p>
                   </div>
                 ))}
 
@@ -286,25 +286,25 @@ export function CountyDetailPanel({
                         key={img.id}
                         type="button"
                         onClick={() => onOpenLightbox(img.id, countyArchiveImages)}
-                        className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[#DDD4C4] bg-[#FCF9F3] p-2 text-left transition-colors hover:border-[#234E3F]"
+                        className="group flex w-full cursor-pointer items-center gap-3 rounded-lg border border-sand bg-ivory p-2 text-left transition-colors hover:border-forest"
                       >
                         <img
                           src={getArchiveImageSrc(img)}
                           alt={img.title}
                           loading="lazy"
-                          className="h-14 w-18 shrink-0 rounded-lg border border-[#DDD4C4] object-cover"
+                          className="h-14 w-18 shrink-0 rounded-lg border border-sand object-cover"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1 text-[10px]">
-                            <span className="font-display-en font-semibold text-[#C85A32]">
+                            <span className="font-display-en tabular-nums font-semibold text-archival">
                               {img.year}
                             </span>
-                            <span className="inline-flex items-center gap-0.5 text-[#234E3F] group-hover:text-[#C85A32]">
+                            <span className="inline-flex items-center gap-0.5 text-forest transition-colors group-hover:text-terracotta">
                               <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
                               <span>歷史圖卡</span>
                             </span>
                           </div>
-                          <div className="mt-0.5 font-serif-editorial text-xs font-bold text-[#1D2A23] line-clamp-1">
+                          <div className="mt-0.5 font-serif-editorial text-xs font-bold text-ink line-clamp-1">
                             {img.title}
                           </div>
                         </div>
@@ -317,11 +317,11 @@ export function CountyDetailPanel({
 
             {/* Historical Lineage Time-Travel Strip */}
             {historicalLineage.length > 0 && (
-              <div className="mt-5 border-t border-[#DDD4C4] pt-4">
+              <div className="mt-5 border-t border-sand pt-4">
                 <div className="mb-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <History className="h-3.5 w-3.5 text-[#C85A32]" aria-hidden="true" />
-                    <h3 className="font-serif-editorial text-xs font-bold tracking-[0.06em] text-[#1D2A23]">
+                    <History className="h-3.5 w-3.5 text-archival" aria-hidden="true" />
+                    <h3 className="font-serif-editorial text-xs font-bold tracking-[0.06em] text-ink">
                       歷代疆域演變脈絡（點選穿越看歷史地圖）
                     </h3>
                   </div>
@@ -332,10 +332,10 @@ export function CountyDetailPanel({
                       key={`${item.eraId}-${item.regionId}`}
                       type="button"
                       onClick={() => onJumpToHistoricalEra(item.eraId, item.regionId)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DDD4C4] bg-[#F7F3EB]/85 px-2.5 py-1 text-[11px] text-[#1D2A23] transition-colors hover:border-[#C85A32] hover:bg-[#FCF9F3]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sand bg-washi/85 px-2.5 py-1 text-[11px] text-ink transition-colors hover:border-archival hover:bg-ivory"
                     >
-                      <span className="font-semibold text-[#C85A32]">{item.eraShortLabel}</span>
-                      <span className="text-[#546258]">{item.regionName}</span>
+                      <span className="font-semibold text-archival">{item.eraShortLabel}</span>
+                      <span className="text-ink-muted">{item.regionName}</span>
                     </button>
                   ))}
                 </div>
@@ -352,20 +352,20 @@ export function CountyDetailPanel({
             className="flex h-full flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between border-b border-[#DDD4C4]/80 pb-3.5">
-                <span className="font-display-en text-xs font-semibold tracking-[0.2em] text-[#234E3F] uppercase">
+              <div className="flex items-center justify-between border-b border-sand/80 pb-3.5">
+                <span className="font-display-en text-xs font-semibold tracking-[0.2em] text-forest uppercase">
                   CURATORIAL NOTE
                 </span>
-                <span className="text-xs text-[#546258]">22 Counties · 88 Specialties</span>
+                <span className="tabular-nums text-xs text-ink-muted">22 Counties · 88 Specialties</span>
               </div>
 
-              <h2 className="mt-6 font-serif-editorial text-2xl leading-snug font-bold tracking-[0.04em] text-[#1D2A23] sm:text-3xl">
+              <h2 className="mt-6 font-serif-editorial text-2xl leading-snug font-bold tracking-[0.04em] text-ink sm:text-3xl">
                 輕觸島嶼輪廓，
                 <br />
                 展開二十二縣市風土味覺。
               </h2>
 
-              <p className="mt-4 text-sm leading-[1.8] text-[#546258]">
+              <p className="mt-4 text-sm leading-[1.8] text-ink-muted">
                 從北端霧氣氤氳的基隆雨港、九降風吹拂的竹塹曬柿架，到阿里山雲海茶園、府城四百年小吃，以及黑潮彼端的離島群嶼——台灣每一座縣市，都在地形、季風與職人手作之間，沉澱出獨一無二的地方特產。
               </p>
 
@@ -373,7 +373,7 @@ export function CountyDetailPanel({
                 <button
                   type="button"
                   onClick={onRandomExplore}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#234E3F] px-5 py-2.5 text-sm font-medium text-[#FCF9F3] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1B3D31]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-forest px-5 py-2.5 text-sm font-medium text-ivory shadow-editorial-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-forest-deep"
                 >
                   <Shuffle className="h-4 w-4" aria-hidden="true" />
                   <span>隨機漫遊一縣市</span>
@@ -381,23 +381,23 @@ export function CountyDetailPanel({
               </div>
 
               {/* Regional Breakdown */}
-              <div className="mt-7 border-t border-[#DDD4C4] pt-5">
-                <h3 className="text-xs font-semibold tracking-[0.14em] text-[#546258] uppercase">
+              <div className="mt-7 border-t border-sand pt-5">
+                <h3 className="text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
                   五大風土分區概覽
                 </h3>
                 <div className="mt-3 space-y-2">
                   {REGION_SUMMARY.map((r) => (
                     <div
                       key={r.label}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-[#DDD4C4]/80 bg-[#F7F3EB]/70 px-3.5 py-2 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-sand/80 bg-washi/70 px-3.5 py-2 text-xs"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="font-serif-editorial font-bold text-[#1D2A23]">
+                        <span className="font-serif-editorial font-bold text-ink">
                           {r.label}
                         </span>
-                        <span className="text-[#546258]">{r.desc}</span>
+                        <span className="text-ink-muted">{r.desc}</span>
                       </div>
-                      <span className="shrink-0 font-medium text-[#234E3F]">{r.count}</span>
+                      <span className="shrink-0 tabular-nums font-medium text-forest">{r.count}</span>
                     </div>
                   ))}
                 </div>
@@ -405,8 +405,8 @@ export function CountyDetailPanel({
             </div>
 
             {/* Editor's Quick Picks */}
-            <div className="mt-6 border-t border-[#DDD4C4] pt-5">
-              <h3 className="text-xs font-semibold tracking-[0.14em] text-[#546258] uppercase">
+            <div className="mt-6 border-t border-sand pt-5">
+              <h3 className="text-xs font-semibold tracking-[0.14em] text-ink-muted uppercase">
                 編輯精選快速入口
               </h3>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -417,13 +417,13 @@ export function CountyDetailPanel({
                     onMouseEnter={() => onHoverCounty(county.id)}
                     onMouseLeave={() => onHoverCounty(null)}
                     onClick={() => onSelectCounty(county.id)}
-                    className="flex cursor-pointer items-center justify-between rounded-xl border border-[#DDD4C4] bg-[#F7F3EB]/70 px-3 py-2.5 text-left transition-all duration-200 hover:border-[#C85A32]/60 hover:bg-[#FCF9F3]"
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-sand bg-washi/70 px-3 py-2.5 text-left transition-all duration-200 hover:border-terracotta/60 hover:bg-ivory"
                   >
                     <div>
-                      <div className="font-serif-editorial text-sm font-bold text-[#1D2A23]">
+                      <div className="font-serif-editorial text-sm font-bold text-ink">
                         {county.displayName}
                       </div>
-                      <div className="text-[11px] text-[#546258]">
+                      <div className="text-[11px] text-ink-muted">
                         {county.specialties[0]?.name}
                       </div>
                     </div>

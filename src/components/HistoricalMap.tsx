@@ -101,24 +101,26 @@ export function HistoricalMap({
     };
   }, [hoveredMarker, hoveredShape]);
 
+  const isAustronesian = era.id === 'austronesian';
+  const eraAccentText = isAustronesian ? 'text-austronesian' : 'text-archival';
+
   return (
     <section
       aria-label={`${era.label}互動歷史輿圖`}
-      className="relative flex flex-col justify-between rounded-2xl border p-4 shadow-[0_12px_36px_-18px_rgba(29,42,35,0.2)] sm:p-6"
+      className="relative flex flex-col justify-between rounded-xl border bg-ivory p-4 shadow-editorial-sm sm:p-6"
       style={{
         borderColor: era.palette.borderColor,
-        backgroundColor: '#FCF9F3',
       }}
     >
       {/* Top Map Caption */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#546258]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
         <div className="flex items-center gap-2">
-          <ScrollText className="h-3.5 w-3.5 text-[#C85A32]" aria-hidden="true" />
-          <span className="font-serif-editorial font-bold tracking-[0.06em] text-[#1D2A23]">
+          <ScrollText className={`h-3.5 w-3.5 ${eraAccentText}`} aria-hidden="true" />
+          <span className="font-serif-editorial font-bold tracking-[0.06em] text-ink">
             {era.cartoucheTitle}
           </span>
-          <span className="text-[#DDD4C4]">·</span>
-          <span className="font-display-en tracking-[0.08em]">{era.years}</span>
+          <span className="text-sand">·</span>
+          <span className="font-display-en tabular-nums tracking-[0.08em]">{era.years}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -127,10 +129,10 @@ export function HistoricalMap({
               type="button"
               aria-pressed={showIndigenousLayer}
               onClick={() => setShowIndigenousLayer((prev) => !prev)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                 showIndigenousLayer
-                  ? 'border-[#8B3E2F]/40 bg-[#8B3E2F]/12 text-[#8B3E2F] hover:bg-[#8B3E2F]/20'
-                  : 'border-[#DDD4C4] bg-[#F7F3EB] text-[#546258] hover:border-[#234E3F] hover:text-[#1D2A23]'
+                  ? 'border-austronesian/40 bg-austronesian/12 text-austronesian hover:bg-austronesian/20'
+                  : 'border-sand bg-washi text-ink-muted hover:border-forest hover:text-ink'
               }`}
             >
               {showIndigenousLayer ? (
@@ -146,7 +148,11 @@ export function HistoricalMap({
             <button
               type="button"
               onClick={onClearLock}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C85A32]/40 bg-[#C85A32]/10 px-2.5 py-1 text-[11px] font-medium text-[#C85A32] transition-colors hover:bg-[#C85A32]/20"
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                isAustronesian
+                  ? 'border-austronesian/40 bg-austronesian/10 text-austronesian hover:bg-austronesian/20'
+                  : 'border-archival/40 bg-archival/10 text-archival hover:bg-archival/20'
+              }`}
             >
               <Lock className="h-3 w-3" aria-hidden="true" />
               <span>已鎖定轄區 · 解除回總覽</span>
@@ -622,20 +628,20 @@ export function HistoricalMap({
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={tooltipStyle}
-              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-[#8B3E2F]/50 bg-[#FCF9F3]/97 p-3.5 shadow-[0_14px_32px_-8px_rgba(29,42,35,0.28)] backdrop-blur-md md:block"
+              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-austronesian/50 bg-ivory/97 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
             >
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#8B3E2F]">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-austronesian">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 <span>原民史蹟地標 · {hoveredMarker.peoples}</span>
               </div>
-              <h3 className="mt-1 font-serif-editorial text-sm font-bold text-[#1D2A23]">
+              <h3 className="mt-1 font-serif-editorial text-sm font-bold text-ink">
                 {hoveredMarker.name}
               </h3>
-              <p className="text-[10px] font-medium text-[#C85A32]">{hoveredMarker.subLabel}</p>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-[#546258]">
+              <p className="text-[10px] font-medium text-archival">{hoveredMarker.subLabel}</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">
                 {hoveredMarker.summary}
               </p>
-              <div className="mt-2 border-t border-[#DDD4C4]/70 pt-1.5 text-[10px] font-medium text-[#234E3F]">
+              <div className="mt-2 border-t border-sand/70 pt-1.5 text-[10px] font-medium text-forest">
                 點擊標點 → 鎖定轄區並展開原民圖文考據
               </div>
             </motion.div>
@@ -647,14 +653,14 @@ export function HistoricalMap({
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={tooltipStyle}
-              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-[#C5B59B] bg-[#FCF9F3]/96 p-3.5 shadow-[0_14px_32px_-8px_rgba(29,42,35,0.26)] backdrop-blur-md md:block"
+              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-sand-strong bg-ivory/96 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="block text-[10px] font-medium tracking-[0.1em] text-[#546258]">
+                  <span className="block text-[10px] font-medium tracking-[0.1em] text-ink-muted">
                     {era.label} · {hoveredShape.region.seat}
                   </span>
-                  <h3 className="mt-0.5 font-serif-editorial text-base font-bold text-[#1D2A23]">
+                  <h3 className="mt-0.5 font-serif-editorial text-base font-bold text-ink">
                     {hoveredShape.region.name}
                   </h3>
                 </div>
@@ -665,19 +671,19 @@ export function HistoricalMap({
                 />
               </div>
 
-              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#546258]">
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-muted">
                 {hoveredShape.region.tagline}
               </p>
 
-              <div className="mt-2 border-t border-[#DDD4C4]/70 pt-2">
-                <span className="block text-[10px] font-semibold tracking-[0.06em] text-[#234E3F]">
+              <div className="mt-2 border-t border-sand/70 pt-2">
+                <span className="block text-[10px] font-semibold tracking-[0.06em] text-forest">
                   當代代表物產與產業
                 </span>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {hoveredShape.region.eraProducts.map((p) => (
                     <span
                       key={p.name}
-                      className="rounded-md border border-[#DDD4C4] bg-[#F7F3EB] px-1.5 py-0.5 text-[11px] font-medium text-[#1D2A23]"
+                      className="rounded border border-sand bg-washi px-1.5 py-0.5 text-[11px] font-medium text-ink"
                     >
                       {p.name}
                     </span>
@@ -690,15 +696,18 @@ export function HistoricalMap({
       </div>
 
       {/* Bottom Legend */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#DDD4C4]/80 pt-3 text-[11px] text-[#546258]">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-sand/80 pt-3 text-[11px] text-ink-muted">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-4 rounded-sm border border-[#B23A2B] bg-[#C85A32]/15" />
+            <span
+              className="inline-block h-2.5 w-4 rounded-sm border"
+              style={{ borderColor: '#B23A2B', backgroundColor: 'rgba(200, 90, 50, 0.15)' }}
+            />
             {era.overlayCaption}
           </span>
           {hasToggleableIndigenousLayer && showIndigenousLayer && (
-            <span className="inline-flex items-center gap-1.5 text-[#8B3E2F]">
-              <span className="inline-block h-2.5 w-2.5 rotate-45 border border-[#8B3E2F] bg-[#8B3E2F]/25" />
+            <span className="inline-flex items-center gap-1.5 text-austronesian">
+              <span className="inline-block h-2.5 w-2.5 rotate-45 border border-austronesian bg-austronesian/25" />
               {indigenousLayer.caption}
             </span>
           )}
