@@ -1,0 +1,308 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  LockOpen,
+  MapPin,
+  Shuffle,
+  Sparkles,
+} from 'lucide-react';
+import { TAIWAN_COUNTIES, type CountyProfile } from '../data/taiwanCounties';
+import { SpecialtyIcon } from './SpecialtyIcon';
+import { StampBadge } from './StampBadge';
+
+interface CountyDetailPanelProps {
+  activeCounty: CountyProfile | null;
+  isLocked: boolean;
+  isPreviewOverLock: boolean;
+  onUnlock: () => void;
+  onSelectCounty: (countyId: string) => void;
+  onHoverCounty: (countyId: string | null) => void;
+  onRandomExplore: () => void;
+  onStepCounty: (direction: 'prev' | 'next') => void;
+}
+
+const FEATURED_PICKS = ['taipei', 'tainan', 'hualien', 'kinmen'];
+
+const REGION_SUMMARY = [
+  { label: '北部山海', count: '7 縣市', desc: '茶霧、雨港、風城與陂塘' },
+  { label: '中部平原', count: '5 縣市', desc: '糕餅、烏龍茶、陶藝與糧倉' },
+  { label: '南部古都', count: '5 縣市', desc: '府城小吃、熱帶鮮果與黑鮪魚' },
+  { label: '東部縱谷', count: '2 縣市', desc: '大理石峽谷、好米與紅烏龍' },
+  { label: '離島群嶼', count: '3 縣市', desc: '玄武岩、高粱酒與藍眼淚' },
+];
+
+export function CountyDetailPanel({
+  activeCounty,
+  isLocked,
+  isPreviewOverLock,
+  onUnlock,
+  onSelectCounty,
+  onHoverCounty,
+  onRandomExplore,
+  onStepCounty,
+}: CountyDetailPanelProps) {
+  const featuredCounties = FEATURED_PICKS.map((id) =>
+    TAIWAN_COUNTIES.find((c) => c.id === id)
+  ).filter((c): c is CountyProfile => Boolean(c));
+
+  return (
+    <aside
+      aria-label="縣市特色與特產詳情"
+      className="flex flex-col rounded-2xl border border-[#DDD4C4] bg-[#FCF9F3] p-5 shadow-[0_12px_36px_-18px_rgba(29,42,35,0.18)] sm:p-7"
+    >
+      <AnimatePresence mode="wait">
+        {activeCounty ? (
+          <motion.div
+            key={activeCounty.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="flex h-full flex-col"
+          >
+            {/* Top Status & Stepper Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD4C4]/80 pb-3.5">
+              <div className="flex items-center gap-2">
+                {isLocked ? (
+                  <button
+                    type="button"
+                    onClick={onUnlock}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#234E3F]/30 bg-[#234E3F]/10 px-3 py-1 text-xs font-medium text-[#234E3F] transition-colors hover:bg-[#234E3F]/15"
+                  >
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    <span>已鎖定 · 點此解除</span>
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C85A32]/30 bg-[#C85A32]/10 px-3 py-1 text-xs font-medium text-[#C85A32]">
+                    <LockOpen className="h-3 w-3" aria-hidden="true" />
+                    <span>
+                      {isPreviewOverLock ? '即時切換預覽' : '即時預覽 · 點擊地圖可鎖定'}
+                    </span>
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onStepCounty('prev')}
+                  aria-label="上一個縣市"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#DDD4C4] bg-[#F7F3EB] text-[#1D2A23] transition-colors hover:border-[#234E3F] hover:bg-[#234E3F] hover:text-[#FCF9F3]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onStepCounty('next')}
+                  aria-label="下一個縣市"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#DDD4C4] bg-[#F7F3EB] text-[#1D2A23] transition-colors hover:border-[#234E3F] hover:bg-[#234E3F] hover:text-[#FCF9F3]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* County Editorial Masthead */}
+            <div className="mt-5 flex items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: activeCounty.accentColor }}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-medium tracking-[0.12em] text-[#546258]">
+                    {activeCounty.regionLabel}
+                  </span>
+                </div>
+                <h2 className="mt-1.5 font-serif-editorial text-3xl font-bold tracking-[0.04em] text-[#1D2A23] sm:text-[2.1rem]">
+                  {activeCounty.displayName}
+                </h2>
+                <p className="font-display-en text-base italic tracking-[0.06em] text-[#546258]">
+                  {activeCounty.englishName}
+                </p>
+              </div>
+
+              <StampBadge
+                text={activeCounty.stampText}
+                color={activeCounty.accentColor}
+                size="md"
+              />
+            </div>
+
+            {/* Tagline Quote */}
+            <blockquote
+              className="mt-4 border-l-2 pl-3.5 font-serif-editorial text-[15px] leading-relaxed font-medium text-[#1D2A23]"
+              style={{ borderColor: activeCounty.accentColor }}
+            >
+              {activeCounty.tagline}
+            </blockquote>
+
+            {/* Cultural Overview */}
+            <p className="mt-3.5 text-sm leading-[1.75] text-[#546258]">
+              {activeCounty.overview}
+            </p>
+
+            {/* Landmarks */}
+            <div className="mt-4 flex flex-wrap items-center gap-1.5">
+              {activeCounty.landmarks.map((place) => (
+                <span
+                  key={place}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#DDD4C4] bg-[#F7F3EB] px-2.5 py-1 text-xs text-[#546258]"
+                >
+                  <MapPin className="h-3 w-3 text-[#C85A32]" aria-hidden="true" />
+                  <span>{place}</span>
+                </span>
+              ))}
+            </div>
+
+            {/* Specialties Section */}
+            <div className="mt-6 border-t border-[#DDD4C4] pt-5">
+              <div className="mb-3.5 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-[#C85A32]" aria-hidden="true" />
+                  <h3 className="font-serif-editorial text-base font-bold tracking-[0.06em] text-[#1D2A23]">
+                    在地代表特產
+                  </h3>
+                </div>
+                <span className="font-display-en text-xs tracking-[0.14em] text-[#546258] uppercase">
+                  {activeCounty.specialties.length} Curated Items
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {activeCounty.specialties.map((item) => (
+                  <article
+                    key={item.name}
+                    className="group flex flex-col justify-between rounded-xl border border-[#DDD4C4] bg-[#F7F3EB]/75 p-3.5 transition-colors duration-200 hover:border-[#234E3F]/45 hover:bg-[#FCF9F3]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          style={{
+                            backgroundColor: `${activeCounty.accentColor}16`,
+                            color: activeCounty.accentColor,
+                          }}
+                        >
+                          <SpecialtyIcon category={item.category} className="h-3 w-3" />
+                          <span>{item.category}</span>
+                        </span>
+                        <span className="text-[11px] text-[#546258]">{item.season}</span>
+                      </div>
+
+                      <h4 className="mt-2 font-serif-editorial text-[15px] font-bold text-[#1D2A23]">
+                        {item.name}
+                      </h4>
+
+                      <p className="mt-1 text-[11px] font-medium tracking-[0.04em] text-[#C85A32]">
+                        {item.flavorNote}
+                      </p>
+
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#546258]">
+                        {item.description}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="editorial-intro"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22 }}
+            className="flex h-full flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between border-b border-[#DDD4C4]/80 pb-3.5">
+                <span className="font-display-en text-xs font-semibold tracking-[0.2em] text-[#234E3F] uppercase">
+                  CURATORIAL NOTE
+                </span>
+                <span className="text-xs text-[#546258]">22 Counties · 88 Specialties</span>
+              </div>
+
+              <h2 className="mt-6 font-serif-editorial text-2xl leading-snug font-bold tracking-[0.04em] text-[#1D2A23] sm:text-3xl">
+                輕觸島嶼輪廓，
+                <br />
+                展開二十二縣市風土味覺。
+              </h2>
+
+              <p className="mt-4 text-sm leading-[1.8] text-[#546258]">
+                從北端霧氣氤氳的基隆雨港、九降風吹拂的竹塹曬柿架，到阿里山雲海茶園、府城四百年小吃，以及黑潮彼端的離島群嶼——台灣每一座縣市，都在地形、季風與職人手作之間，沉澱出獨一無二的地方特產。
+              </p>
+
+              <div className="mt-5">
+                <button
+                  type="button"
+                  onClick={onRandomExplore}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#234E3F] px-5 py-2.5 text-sm font-medium text-[#FCF9F3] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1B3D31]"
+                >
+                  <Shuffle className="h-4 w-4" aria-hidden="true" />
+                  <span>隨機漫遊一縣市</span>
+                </button>
+              </div>
+
+              {/* Regional Breakdown */}
+              <div className="mt-7 border-t border-[#DDD4C4] pt-5">
+                <h3 className="text-xs font-semibold tracking-[0.14em] text-[#546258] uppercase">
+                  五大風土分區概覽
+                </h3>
+                <div className="mt-3 space-y-2">
+                  {REGION_SUMMARY.map((r) => (
+                    <div
+                      key={r.label}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-[#DDD4C4]/80 bg-[#F7F3EB]/70 px-3.5 py-2 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-serif-editorial font-bold text-[#1D2A23]">
+                          {r.label}
+                        </span>
+                        <span className="text-[#546258]">{r.desc}</span>
+                      </div>
+                      <span className="shrink-0 font-medium text-[#234E3F]">{r.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Editor's Quick Picks */}
+            <div className="mt-6 border-t border-[#DDD4C4] pt-5">
+              <h3 className="text-xs font-semibold tracking-[0.14em] text-[#546258] uppercase">
+                編輯精選快速入口
+              </h3>
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                {featuredCounties.map((county) => (
+                  <button
+                    key={county.id}
+                    type="button"
+                    onMouseEnter={() => onHoverCounty(county.id)}
+                    onMouseLeave={() => onHoverCounty(null)}
+                    onClick={() => onSelectCounty(county.id)}
+                    className="flex cursor-pointer items-center justify-between rounded-xl border border-[#DDD4C4] bg-[#F7F3EB]/70 px-3 py-2.5 text-left transition-all duration-200 hover:border-[#C85A32]/60 hover:bg-[#FCF9F3]"
+                  >
+                    <div>
+                      <div className="font-serif-editorial text-sm font-bold text-[#1D2A23]">
+                        {county.displayName}
+                      </div>
+                      <div className="text-[11px] text-[#546258]">
+                        {county.specialties[0]?.name}
+                      </div>
+                    </div>
+                    <StampBadge text={county.stampText} color={county.accentColor} size="sm" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </aside>
+  );
+}

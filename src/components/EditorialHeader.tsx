@@ -1,0 +1,134 @@
+import { Compass, Search, X } from 'lucide-react';
+import { REGION_TABS, type RegionId } from '../data/taiwanCounties';
+
+interface EditorialHeaderProps {
+  selectedRegion: 'all' | RegionId;
+  onSelectRegion: (region: 'all' | RegionId) => void;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  matchedCount: number;
+  totalCount: number;
+}
+
+export function EditorialHeader({
+  selectedRegion,
+  onSelectRegion,
+  searchQuery,
+  onSearchChange,
+  matchedCount,
+  totalCount,
+}: EditorialHeaderProps) {
+  const isFiltered = selectedRegion !== 'all' || searchQuery.trim().length > 0;
+
+  return (
+    <header className="border-b border-[#DDD4C4] bg-[#FCF9F3]/80 backdrop-blur-sm">
+      <div className="mx-auto max-w-[1380px] px-4 pt-6 pb-5 sm:px-8 lg:px-10">
+        {/* Top Masthead Metadata */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD4C4]/80 pb-3 text-[11px] tracking-[0.2em] text-[#546258] uppercase">
+          <div className="flex items-center gap-2 font-display-en text-xs font-semibold tracking-[0.22em]">
+            <Compass className="h-3.5 w-3.5 text-[#C85A32]" aria-hidden="true" />
+            <span>VOL. 01 · FORMOSA TERROIR ATLAS</span>
+          </div>
+          <div className="flex items-center gap-4 text-[11px] font-medium tracking-[0.12em]">
+            <span>台灣二十二縣市風土特產誌</span>
+            <span className="hidden text-[#DDD4C4] sm:inline">|</span>
+            <span className="hidden text-[#234E3F] sm:inline">
+              {totalCount} 縣市 · 88 項風物精選
+            </span>
+          </div>
+        </div>
+
+        {/* Title & Subtitle Row */}
+        <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="flex items-baseline gap-3">
+              <h1 className="font-serif-editorial text-3xl font-bold tracking-[0.06em] text-[#1D2A23] sm:text-4xl lg:text-[2.65rem]">
+                島嶼風土誌
+              </h1>
+              <span className="font-display-en text-lg italic text-[#C85A32] sm:text-xl">
+                Taiwan Local Specialties
+              </span>
+            </div>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#546258] sm:text-[15px]">
+              游標輕移至島嶼各縣市，看行政區輪廓上浮綻放，細讀山海地形、風土標語與在地世代傳承的代表特產；點擊區域可鎖定頁面深度瀏覽。
+            </p>
+          </div>
+
+          {/* Search Input */}
+          <div className="w-full lg:w-80">
+            <label htmlFor="terroir-search" className="sr-only">
+              搜尋縣市、特產名稱或風味關鍵字
+            </label>
+            <div className="relative flex items-center">
+              <Search
+                className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#546258]"
+                aria-hidden="true"
+              />
+              <input
+                id="terroir-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="搜尋縣市或特產（如：烏龍、芒果、木雕）"
+                className="w-full rounded-full border border-[#DDD4C4] bg-[#F7F3EB]/80 py-2.5 pr-9 pl-10 text-sm text-[#1D2A23] placeholder:text-[#546258]/70 transition-colors duration-200 focus:border-[#234E3F] focus:bg-[#FCF9F3]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="清除搜尋內容"
+                  className="absolute right-2.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#546258] transition-colors hover:bg-[#DDD4C4]/50 hover:text-[#1D2A23]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Region Filter Tabs + Match Status */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="台灣分區篩選" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {REGION_TABS.map((tab) => {
+              const active = selectedRegion === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectRegion(tab.id)}
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium tracking-[0.06em] transition-all duration-200 sm:text-[13px] ${
+                    active
+                      ? 'bg-[#234E3F] text-[#FCF9F3] shadow-sm'
+                      : 'border border-[#DDD4C4] bg-[#FCF9F3] text-[#546258] hover:border-[#234E3F]/50 hover:text-[#1D2A23]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`ml-1.5 hidden font-display-en text-[10px] tracking-[0.14em] sm:inline ${
+                      active ? 'text-[#FCF9F3]/75' : 'text-[#546258]/60'
+                    }`}
+                  >
+                    {tab.en}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2 text-xs text-[#546258]">
+            <span>
+              {isFiltered ? (
+                <>
+                  符合條件：<strong className="font-semibold text-[#C85A32]">{matchedCount}</strong> / {totalCount} 縣市
+                </>
+              ) : (
+                'Hover 上浮預覽 · Click 鎖定細看'
+              )}
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
