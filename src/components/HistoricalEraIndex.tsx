@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { BookOpen, ExternalLink } from 'lucide-react';
 import type { HistoricalEraProfile } from '../data/historicalEras';
 
@@ -9,7 +10,7 @@ interface HistoricalEraIndexProps {
   onSelectRegion: (regionId: string) => void;
 }
 
-export function HistoricalEraIndex({
+export const HistoricalEraIndex = memo(function HistoricalEraIndex({
   era,
   hoveredRegionId,
   lockedRegionId,
@@ -132,4 +133,4 @@ export function HistoricalEraIndex({
       </div>
     </section>
   );
-}
+});

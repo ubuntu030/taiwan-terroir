@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { memo } from 'react';
+import { AnimatePresence, m } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
@@ -15,10 +16,11 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import type { HistoricalEraProfile, HistoricalRegion } from '../data/historicalEras';
+import { ERA_INDIGENOUS_PERSPECTIVES } from '../data/historicalIndigenousData';
 import {
-  ERA_INDIGENOUS_PERSPECTIVES,
-  getArchiveImageSrc,
+  getArchiveImageThumbSrc,
   getEraIndigenousImages,
+  preloadArchiveImage,
   type IndigenousArchiveImage,
 } from '../data/indigenousHistory';
 import { TAIWAN_COUNTIES } from '../data/taiwanCounties';
@@ -36,9 +38,10 @@ interface HistoricalDetailPanelProps {
   onStepRegion: (direction: 'prev' | 'next') => void;
   onJumpToModernCounty: (countyId: string) => void;
   onOpenLightbox: (imageId: string, contextImages: IndigenousArchiveImage[]) => void;
+  onPrefetchLightbox?: () => void;
 }
 
-export function HistoricalDetailPanel({
+export const HistoricalDetailPanel = memo(function HistoricalDetailPanel({
   era,
   activeRegion,
   isLocked,
@@ -49,6 +52,7 @@ export function HistoricalDetailPanel({
   onStepRegion,
   onJumpToModernCounty,
   onOpenLightbox,
+  onPrefetchLightbox,
 }: HistoricalDetailPanelProps) {
   const { theme } = useTheme();
   const adaptedAccent = activeRegion
@@ -80,7 +84,7 @@ export function HistoricalDetailPanel({
     >
       <AnimatePresence mode="wait">
         {activeRegion && adaptedAccent ? (
-          <motion.div
+          <m.div
             key={activeRegion.id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -276,6 +280,14 @@ export function HistoricalDetailPanel({
                           key={img.id}
                           type="button"
                           onClick={() => onOpenLightbox(img.id, relatedImages)}
+                          onMouseEnter={() => {
+                            preloadArchiveImage(img);
+                            onPrefetchLightbox?.();
+                          }}
+                          onFocus={() => {
+                            preloadArchiveImage(img);
+                            onPrefetchLightbox?.();
+                          }}
                           className={`group flex w-full cursor-pointer items-center gap-3 rounded-lg border p-2 text-left transition-colors ${
                             isHighlighted
                               ? 'border-austronesian bg-surface ring-1 ring-austronesian/30'
@@ -283,9 +295,12 @@ export function HistoricalDetailPanel({
                           }`}
                         >
                           <img
-                            src={getArchiveImageSrc(img)}
+                            src={getArchiveImageThumbSrc(img)}
                             alt={img.title}
+                            width={img.thumbWidth}
+                            height={img.thumbHeight}
                             loading="lazy"
+                            decoding="async"
                             className="h-16 w-20 shrink-0 rounded-lg border border-line object-cover"
                           />
                           <div className="min-w-0 flex-1">
@@ -338,9 +353,9 @@ export function HistoricalDetailPanel({
                 })}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key={`era-overview-${era.id}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -430,12 +445,23 @@ export function HistoricalDetailPanel({
                       key={img.id}
                       type="button"
                       onClick={() => onOpenLightbox(img.id, relatedImages)}
+                      onMouseEnter={() => {
+                        preloadArchiveImage(img);
+                        onPrefetchLightbox?.();
+                      }}
+                      onFocus={() => {
+                        preloadArchiveImage(img);
+                        onPrefetchLightbox?.();
+                      }}
                       className="group flex w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface p-2 text-left transition-colors hover:border-primary"
                     >
                       <img
-                        src={getArchiveImageSrc(img)}
+                        src={getArchiveImageThumbSrc(img)}
                         alt={img.title}
+                        width={img.thumbWidth}
+                        height={img.thumbHeight}
                         loading="lazy"
+                        decoding="async"
                         className="h-16 w-20 shrink-0 rounded-lg border border-line object-cover"
                       />
                       <div className="min-w-0 flex-1">
@@ -520,9 +546,9 @@ export function HistoricalDetailPanel({
                 ))}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </aside>
   );
-}
+});

@@ -1,5 +1,6 @@
+import { memo } from 'react';
 import { Compass, Search, X } from 'lucide-react';
-import { HISTORICAL_ERA_MAP, type TimelineEraId } from '../data/historicalEras';
+import { TIMELINE_META_MAP, type TimelineEraId } from '../data/historicalMeta';
 import { REGION_TABS, type RegionId } from '../data/taiwanCounties';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -14,7 +15,7 @@ interface EditorialHeaderProps {
   totalCount: number;
 }
 
-export function EditorialHeader({
+export const EditorialHeader = memo(function EditorialHeader({
   selectedEra,
   onSelectEra,
   selectedRegion,
@@ -26,7 +27,7 @@ export function EditorialHeader({
 }: EditorialHeaderProps) {
   const isModern = selectedEra === 'modern';
   const isAustronesian = selectedEra === 'austronesian';
-  const currentEra = !isModern ? HISTORICAL_ERA_MAP[selectedEra] : null;
+  const currentEra = !isModern ? TIMELINE_META_MAP[selectedEra] : null;
   const isFiltered = selectedRegion !== 'all' || searchQuery.trim().length > 0;
   const accentTextClass = isModern
     ? 'text-accent'
@@ -166,4 +167,4 @@ export function EditorialHeader({
       </div>
     </header>
   );
-}
+});

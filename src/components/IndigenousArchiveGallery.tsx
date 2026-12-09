@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Compass, Maximize2, ShieldCheck } from 'lucide-react';
 import {
   ARCHIVE_CATEGORY_TABS,
   INDIGENOUS_ARCHIVE_IMAGES,
-  getArchiveImageSrc,
+  getArchiveImageThumbSrc,
+  preloadArchiveImage,
   type ArchiveImageCategory,
   type IndigenousArchiveImage,
 } from '../data/indigenousHistory';
 import {
-  HISTORICAL_ERA_MAP,
+  TIMELINE_META_MAP,
   type HistoricalEraId,
   type TimelineEraId,
-} from '../data/historicalEras';
+} from '../data/historicalMeta';
 
 interface IndigenousArchiveGalleryProps {
   selectedEra: TimelineEraId;
@@ -19,14 +20,18 @@ interface IndigenousArchiveGalleryProps {
   lockedCountyId: string | null;
   onOpenLightbox: (imageId: string, contextImages: IndigenousArchiveImage[]) => void;
   onLocateOnMap: (eraId: HistoricalEraId, regionId: string) => void;
+  onPrefetchHistorical?: () => void;
+  onPrefetchLightbox?: () => void;
 }
 
-export function IndigenousArchiveGallery({
+export const IndigenousArchiveGallery = memo(function IndigenousArchiveGallery({
   selectedEra,
   lockedHistoricalRegionId,
   lockedCountyId,
   onOpenLightbox,
   onLocateOnMap,
+  onPrefetchHistorical,
+  onPrefetchLightbox,
 }: IndigenousArchiveGalleryProps) {
   const isModern = selectedEra === 'modern';
   const [scope, setScope] = useState<'contextual' | 'all'>(isModern ? 'all' : 'contextual');
@@ -36,7 +41,7 @@ export function IndigenousArchiveGallery({
     setScope(isModern ? 'all' : 'contextual');
   }, [selectedEra, isModern]);
 
-  const currentEraLabel = !isModern ? HISTORICAL_ERA_MAP[selectedEra].shortLabel : '現代臺灣';
+  const currentEraLabel = !isModern ? TIMELINE_META_MAP[selectedEra].shortLabel : '現代臺灣';
 
   const contextualPool = useMemo(() => {
     if (isModern) {
@@ -199,13 +204,24 @@ export function IndigenousArchiveGallery({
                 <button
                   type="button"
                   onClick={() => onOpenLightbox(img.id, filteredImages)}
+                  onMouseEnter={() => {
+                    preloadArchiveImage(img);
+                    onPrefetchLightbox?.();
+                  }}
+                  onFocus={() => {
+                    preloadArchiveImage(img);
+                    onPrefetchLightbox?.();
+                  }}
                   className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-line bg-media-frame text-left"
                   aria-label={`放大檢視「${img.title}」`}
                 >
                   <img
-                    src={getArchiveImageSrc(img)}
+                    src={getArchiveImageThumbSrc(img)}
                     alt={img.title}
+                    width={img.thumbWidth}
+                    height={img.thumbHeight}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                   <span className="absolute top-2.5 left-2.5 rounded bg-media-frame/85 px-2 py-0.5 text-[10px] font-medium text-on-media backdrop-blur-xs">
@@ -262,6 +278,14 @@ export function IndigenousArchiveGallery({
                     <button
                       type="button"
                       onClick={() => onOpenLightbox(img.id, filteredImages)}
+                      onMouseEnter={() => {
+                        preloadArchiveImage(img);
+                        onPrefetchLightbox?.();
+                      }}
+                      onFocus={() => {
+                        preloadArchiveImage(img);
+                        onPrefetchLightbox?.();
+                      }}
                       className={`inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-fg transition-colors ${
                         isModern ? 'hover:text-accent' : 'hover:text-heritage'
                       }`}
@@ -273,6 +297,8 @@ export function IndigenousArchiveGallery({
                     {targetEraId && targetRegionId && (
                       <button
                         type="button"
+                        onMouseEnter={onPrefetchHistorical}
+                        onFocus={onPrefetchHistorical}
                         onClick={() => {
                           onLocateOnMap(targetEraId, targetRegionId);
                           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -292,4 +318,4 @@ export function IndigenousArchiveGallery({
       )}
     </section>
   );
-}
+});

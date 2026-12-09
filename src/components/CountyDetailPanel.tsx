@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { memo } from 'react';
+import { AnimatePresence, m } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,12 +16,13 @@ import { useTheme } from '../context/ThemeContext';
 import {
   getCountyHistoricalLineage,
   type HistoricalEraId,
-} from '../data/historicalEras';
+} from '../data/historicalMeta';
 import {
   ARCHIVE_IMAGE_MAP,
   COUNTY_INDIGENOUS_PROFILES,
-  getArchiveImageSrc,
+  getArchiveImageThumbSrc,
   getCountyIndigenousImages,
+  preloadArchiveImage,
   type IndigenousArchiveImage,
 } from '../data/indigenousHistory';
 import { TAIWAN_COUNTIES, type CountyProfile } from '../data/taiwanCounties';
@@ -39,9 +41,14 @@ interface CountyDetailPanelProps {
   onStepCounty: (direction: 'prev' | 'next') => void;
   onJumpToHistoricalEra: (eraId: HistoricalEraId, regionId: string) => void;
   onOpenLightbox: (imageId: string, contextImages: IndigenousArchiveImage[]) => void;
+  onPrefetchHistorical?: () => void;
+  onPrefetchLightbox?: () => void;
 }
 
 const FEATURED_PICKS = ['taipei', 'tainan', 'hualien', 'kinmen'];
+const FEATURED_COUNTIES = FEATURED_PICKS.map((id) =>
+  TAIWAN_COUNTIES.find((c) => c.id === id)
+).filter((c): c is CountyProfile => Boolean(c));
 
 const REGION_SUMMARY = [
   { label: '北部山海', count: '7 縣市', desc: '茶霧、雨港、風城與陂塘' },
@@ -51,7 +58,7 @@ const REGION_SUMMARY = [
   { label: '離島群嶼', count: '3 縣市', desc: '玄武岩、高粱酒與藍眼淚' },
 ];
 
-export function CountyDetailPanel({
+export const CountyDetailPanel = memo(function CountyDetailPanel({
   activeCounty,
   isLocked,
   isPreviewOverLock,
@@ -62,12 +69,10 @@ export function CountyDetailPanel({
   onStepCounty,
   onJumpToHistoricalEra,
   onOpenLightbox,
+  onPrefetchHistorical,
+  onPrefetchLightbox,
 }: CountyDetailPanelProps) {
   const { theme } = useTheme();
-
-  const featuredCounties = FEATURED_PICKS.map((id) =>
-    TAIWAN_COUNTIES.find((c) => c.id === id)
-  ).filter((c): c is CountyProfile => Boolean(c));
 
   const adaptedAccent = activeCounty
     ? adaptAccentColor(activeCounty.accentColor, theme)
@@ -92,7 +97,7 @@ export function CountyDetailPanel({
     >
       <AnimatePresence mode="wait">
         {activeCounty && adaptedAccent ? (
-          <motion.div
+          <m.div
             key={activeCounty.id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -294,12 +299,23 @@ export function CountyDetailPanel({
                         key={img.id}
                         type="button"
                         onClick={() => onOpenLightbox(img.id, countyArchiveImages)}
+                        onMouseEnter={() => {
+                          preloadArchiveImage(img);
+                          onPrefetchLightbox?.();
+                        }}
+                        onFocus={() => {
+                          preloadArchiveImage(img);
+                          onPrefetchLightbox?.();
+                        }}
                         className="group flex w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface p-2 text-left transition-colors hover:border-primary"
                       >
                         <img
-                          src={getArchiveImageSrc(img)}
+                          src={getArchiveImageThumbSrc(img)}
                           alt={img.title}
+                          width={img.thumbWidth}
+                          height={img.thumbHeight}
                           loading="lazy"
+                          decoding="async"
                           className="h-14 w-18 shrink-0 rounded-lg border border-line object-cover"
                         />
                         <div className="min-w-0 flex-1">
@@ -339,6 +355,8 @@ export function CountyDetailPanel({
                     <button
                       key={`${item.eraId}-${item.regionId}`}
                       type="button"
+                      onMouseEnter={onPrefetchHistorical}
+                      onFocus={onPrefetchHistorical}
                       onClick={() => onJumpToHistoricalEra(item.eraId, item.regionId)}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface-subtle/85 px-2.5 py-1 text-[11px] text-fg transition-colors hover:border-heritage hover:bg-surface"
                     >
@@ -349,9 +367,9 @@ export function CountyDetailPanel({
                 </div>
               </div>
             )}
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="editorial-intro"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -418,7 +436,7 @@ export function CountyDetailPanel({
                 編輯精選快速入口
               </h3>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                {featuredCounties.map((county) => (
+                {FEATURED_COUNTIES.map((county) => (
                   <button
                     key={county.id}
                     type="button"
@@ -444,9 +462,9 @@ export function CountyDetailPanel({
                 ))}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </aside>
   );
-}
+});

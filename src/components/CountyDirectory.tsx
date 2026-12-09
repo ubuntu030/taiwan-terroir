@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { TAIWAN_COUNTIES, REGION_TABS, type RegionId } from '../data/taiwanCounties';
 
 interface CountyDirectoryProps {
@@ -10,8 +11,11 @@ interface CountyDirectoryProps {
 }
 
 const REGION_GROUPS = REGION_TABS.filter((t): t is { id: RegionId; label: string; en: string } => t.id !== 'all');
+const COUNTIES_BY_REGION = Object.fromEntries(
+  REGION_GROUPS.map((g) => [g.id, TAIWAN_COUNTIES.filter((c) => c.region === g.id)])
+) as Record<RegionId, typeof TAIWAN_COUNTIES>;
 
-export function CountyDirectory({
+export const CountyDirectory = memo(function CountyDirectory({
   selectedRegion,
   matchingCountyIds,
   hoveredCountyId,
@@ -40,7 +44,7 @@ export function CountyDirectory({
 
       <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
         {REGION_GROUPS.map((group) => {
-          const countiesInGroup = TAIWAN_COUNTIES.filter((c) => c.region === group.id);
+          const countiesInGroup = COUNTIES_BY_REGION[group.id];
           const isGroupDimmed = selectedRegion !== 'all' && selectedRegion !== group.id;
 
           return (
@@ -91,4 +95,4 @@ export function CountyDirectory({
       </div>
     </section>
   );
-}
+});

@@ -1,12 +1,12 @@
-export type HistoricalEraId =
-  | 'austronesian'
-  | 'dutch-spanish'
-  | 'ming-zheng'
-  | 'qing-early'
-  | 'qing-province'
-  | 'japanese-era';
+import type { HistoricalEraId } from './historicalMeta';
 
-export type TimelineEraId = HistoricalEraId | 'modern';
+export {
+  TIMELINE_ITEMS,
+  getCountyHistoricalLineage,
+  type CountyHistoricalLineageItem,
+  type HistoricalEraId,
+  type TimelineEraId,
+} from './historicalMeta';
 
 export interface TraceableMapRecord {
   title: string;
@@ -74,21 +74,6 @@ export interface HistoricalEraProfile {
   overlayPoints: HistoricalOverlayPoint[];
   regions: HistoricalRegion[];
 }
-
-export const TIMELINE_ITEMS: {
-  id: TimelineEraId;
-  shortLabel: string;
-  years: string;
-  systemHint: string;
-}[] = [
-  { id: 'austronesian', shortLabel: '南島源流', years: '史前–1624', systemHint: '平埔與高山南島文化圈' },
-  { id: 'dutch-spanish', shortLabel: '荷西時期', years: '1624–1662', systemHint: '貿易據點與地方會議' },
-  { id: 'ming-zheng', shortLabel: '明鄭時期', years: '1661–1683', systemHint: '一府二縣／二州' },
-  { id: 'qing-early', shortLabel: '清領初期', years: '1684–1884', systemHint: '康熙一府三縣與番界' },
-  { id: 'qing-province', shortLabel: '清末建省', years: '1885–1895', systemHint: '三府一直隸州' },
-  { id: 'japanese-era', shortLabel: '日治時期', years: '1895–1945', systemHint: '五州三廳' },
-  { id: 'modern', shortLabel: '現代臺灣', years: '1945–至今', systemHint: '六都十六縣市' },
-];
 
 export const HISTORICAL_ERAS: HistoricalEraProfile[] = [
   {
@@ -1405,28 +1390,3 @@ export const HISTORICAL_ERAS: HistoricalEraProfile[] = [
 export const HISTORICAL_ERA_MAP: Record<HistoricalEraId, HistoricalEraProfile> = Object.fromEntries(
   HISTORICAL_ERAS.map((era) => [era.id, era])
 ) as Record<HistoricalEraId, HistoricalEraProfile>;
-
-export interface CountyHistoricalLineageItem {
-  eraId: HistoricalEraId;
-  eraShortLabel: string;
-  years: string;
-  regionId: string;
-  regionName: string;
-}
-
-export function getCountyHistoricalLineage(countyId: string): CountyHistoricalLineageItem[] {
-  const lineage: CountyHistoricalLineageItem[] = [];
-  for (const era of HISTORICAL_ERAS) {
-    const matchedRegions = era.regions.filter((r) => r.countyIds.includes(countyId));
-    for (const matched of matchedRegions) {
-      lineage.push({
-        eraId: era.id,
-        eraShortLabel: era.shortLabel,
-        years: era.years,
-        regionId: matched.id,
-        regionName: matched.name,
-      });
-    }
-  }
-  return lineage;
-}

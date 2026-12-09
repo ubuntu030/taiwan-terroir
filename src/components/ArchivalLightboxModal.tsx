@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import {
   BookOpen,
   ChevronLeft,
@@ -13,9 +13,14 @@ import {
 } from 'lucide-react';
 import {
   getArchiveImageSrc,
+  preloadArchiveImage,
   type IndigenousArchiveImage,
 } from '../data/indigenousHistory';
-import { HISTORICAL_ERA_MAP, type HistoricalEraId } from '../data/historicalEras';
+import {
+  TIMELINE_META_MAP,
+  getHistoricalRegionMeta,
+  type HistoricalEraId,
+} from '../data/historicalMeta';
 
 interface ArchivalLightboxModalProps {
   image: IndigenousArchiveImage | null;
@@ -56,18 +61,25 @@ export function ArchivalLightboxModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [image, images, currentIndex, onClose, onSelectImage]);
 
+  useEffect(() => {
+    if (!image || images.length <= 1 || currentIndex === -1) return;
+    const prevIdx = (currentIndex - 1 + images.length) % images.length;
+    const nextIdx = (currentIndex + 1) % images.length;
+    preloadArchiveImage(images[prevIdx]);
+    preloadArchiveImage(images[nextIdx]);
+  }, [image, images, currentIndex]);
+
   const primaryEraId = image?.eraIds[0];
   const primaryRegionId = image?.regionIds[0];
-  const primaryEra = primaryEraId ? HISTORICAL_ERA_MAP[primaryEraId] : null;
-  const primaryRegion =
-    primaryEra && primaryRegionId
-      ? primaryEra.regions.find((r) => r.id === primaryRegionId) ?? primaryEra.regions[0]
-      : null;
+  const primaryEra = primaryEraId ? TIMELINE_META_MAP[primaryEraId] : null;
+  const primaryRegion = primaryEraId
+    ? getHistoricalRegionMeta(primaryEraId, primaryRegionId)
+    : null;
 
   return (
     <AnimatePresence>
       {image && (
-        <motion.div
+        <m.div
           key="archival-lightbox-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -79,7 +91,7 @@ export function ArchivalLightboxModal({
           onClick={onClose}
           className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/80 p-3 backdrop-blur-sm sm:p-6"
         >
-          <motion.div
+          <m.div
             key={image.id}
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -110,6 +122,9 @@ export function ArchivalLightboxModal({
               <img
                 src={getArchiveImageSrc(image)}
                 alt={image.title}
+                width={image.width}
+                height={image.height}
+                decoding="async"
                 className="max-h-[44vh] w-auto max-w-full rounded-lg border border-on-media/20 object-contain shadow-editorial-lg lg:max-h-[78vh]"
               />
 
@@ -212,7 +227,7 @@ export function ArchivalLightboxModal({
                   <button
                     type="button"
                     onClick={() => {
-                      onLocateOnMap(primaryEra.id, primaryRegion.id);
+                      onLocateOnMap(primaryEra.id as HistoricalEraId, primaryRegion.regionId);
                       onClose();
                     }}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-on-primary shadow-editorial-sm transition-colors hover:bg-primary-hover"
@@ -236,9 +251,11 @@ export function ArchivalLightboxModal({
                 </a>
               </div>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
 }
+
+export default ArchivalLightboxModal;

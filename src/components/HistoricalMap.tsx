@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { memo, useMemo, useState } from 'react';
+import { AnimatePresence, m } from 'framer-motion';
 import { Eye, EyeOff, Lock, ScrollText, Sparkles } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, type ThemeId } from '../context/ThemeContext';
 import type { HistoricalEraProfile } from '../data/historicalEras';
 import {
   INDIGENOUS_MAP_LAYERS,
   type IndigenousMapMarker,
-} from '../data/indigenousHistory';
+} from '../data/historicalIndigenousData';
 import {
   ERA_CARTOGRAPHIC_LINES,
-  HISTORICAL_MAP_SHAPES,
+  getHistoricalEraShapes,
   type HistoricalRegionShape,
 } from '../utils/historicalMap';
 import {
@@ -32,6 +32,7 @@ interface HistoricalMapProps {
   hoveredRegionId: string | null;
   lockedRegionId: string | null;
   onHoverRegion: (regionId: string | null) => void;
+  onBlurRegion: (regionId: string) => void;
   onToggleLockRegion: (regionId: string) => void;
   onSelectRegion: (regionId: string) => void;
   onClearLock: () => void;
@@ -44,11 +45,113 @@ const INSET_LABELS: Record<string, { label: string; x: number; y: number }> = {
   澎湖縣: { label: '澎湖群島', x: 28, y: 451 },
 };
 
-export function HistoricalMap({
+interface HistoricalRegionItemProps {
+  shape: HistoricalRegionShape;
+  isHovered: boolean;
+  isLocked: boolean;
+  theme: ThemeId;
+  inkColor: string;
+  onHoverRegion: (regionId: string | null) => void;
+  onBlurRegion: (regionId: string) => void;
+  onToggleLockRegion: (regionId: string) => void;
+}
+
+const HistoricalRegionItem = memo(function HistoricalRegionItem({
+  shape,
+  isHovered,
+  isLocked,
+  theme,
+  inkColor,
+  onHoverRegion,
+  onBlurRegion,
+  onToggleLockRegion,
+}: HistoricalRegionItemProps) {
+  const { region } = shape;
+  const [cx, cy] = shape.bboxCenter;
+
+  const fillColor =
+    isHovered || isLocked
+      ? adaptAccentColor(region.accentColor, theme)
+      : adaptMapFill(region.fillColor, theme);
+  const strokeColor =
+    isHovered || isLocked ? 'var(--theme-map-active-stroke)' : inkColor;
+  const strokeWidth = isHovered ? 1.65 : isLocked ? 1.45 : 0.85;
+  const liftY = isHovered ? -8 : isLocked ? -4 : 0;
+  const targetScale = isHovered
+    ? shape.hoverScale
+    : isLocked
+      ? Math.min(shape.hoverScale, 1.045)
+      : 1;
+
+  return (
+    <g
+      transform={`translate(${cx}, ${cy})`}
+      className="cursor-pointer outline-none"
+      role="button"
+      tabIndex={0}
+      aria-label={`${region.name}（${region.seat}）：${region.tagline}`}
+      aria-pressed={isLocked}
+      onMouseEnter={() => onHoverRegion(region.id)}
+      onFocus={() => onHoverRegion(region.id)}
+      onBlur={() => onBlurRegion(region.id)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggleLockRegion(region.id);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onToggleLockRegion(region.id);
+        }
+      }}
+    >
+      <m.g
+        initial={false}
+        animate={{ y: liftY, scale: targetScale }}
+        transition={{ type: 'spring', stiffness: 350, damping: 26, mass: 0.78 }}
+      >
+        <g transform={`translate(${-cx}, ${-cy})`}>
+          {shape.insetHitAreas.map((box, idx) => (
+            <rect
+              key={idx}
+              x={box.x}
+              y={box.y}
+              width={box.width}
+              height={box.height}
+              fill="transparent"
+            />
+          ))}
+          <path
+            d={shape.pathD}
+            fill={fillColor}
+            fillOpacity={region.isOuterFujian && !isHovered && !isLocked ? 0.72 : 0.96}
+            stroke={strokeColor}
+            strokeWidth={strokeWidth}
+            strokeDasharray={region.isOuterFujian && !isHovered && !isLocked ? '3 2' : undefined}
+            strokeLinejoin="round"
+            filter={
+              isHovered
+                ? 'url(#hist-float-shadow)'
+                : isLocked
+                  ? 'url(#hist-lock-shadow)'
+                  : undefined
+            }
+            style={{
+              transition: 'fill 200ms ease, fill-opacity 200ms ease, stroke 200ms ease',
+            }}
+          />
+        </g>
+      </m.g>
+    </g>
+  );
+});
+
+export const HistoricalMap = memo(function HistoricalMap({
   era,
   hoveredRegionId,
   lockedRegionId,
   onHoverRegion,
+  onBlurRegion,
   onToggleLockRegion,
   onSelectRegion,
   onClearLock,
@@ -63,7 +166,7 @@ export function HistoricalMap({
     [era.palette, theme]
   );
 
-  const shapes = HISTORICAL_MAP_SHAPES[era.id];
+  const shapes = useMemo(() => getHistoricalEraShapes(era), [era]);
   const overlayLines = ERA_CARTOGRAPHIC_LINES[era.id];
   const indigenousLayer = INDIGENOUS_MAP_LAYERS[era.id];
   const hasToggleableIndigenousLayer =
@@ -194,7 +297,14 @@ export function HistoricalMap({
           }}
         >
           <defs>
-            <filter id="hist-float-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <filter
+              id="hist-float-shadow"
+              x="-12%"
+              y="-10%"
+              width="124%"
+              height="126%"
+              colorInterpolationFilters="sRGB"
+            >
               <feDropShadow
                 dx="0"
                 dy="8"
@@ -203,7 +313,14 @@ export function HistoricalMap({
                 floodOpacity="0.3"
               />
             </filter>
-            <filter id="hist-lock-shadow" x="-25%" y="-25%" width="150%" height="150%">
+            <filter
+              id="hist-lock-shadow"
+              x="-12%"
+              y="-10%"
+              width="124%"
+              height="126%"
+              colorInterpolationFilters="sRGB"
+            >
               <feDropShadow
                 dx="0"
                 dy="4"
@@ -390,88 +507,19 @@ export function HistoricalMap({
 
           {/* Merged Historical Regions */}
           {orderedShapes.map((shape) => {
-            const { region } = shape;
-            const isHovered = region.id === hoveredRegionId;
-            const isLocked = region.id === lockedRegionId;
-            const [cx, cy] = shape.bboxCenter;
-
-            const fillColor =
-              isHovered || isLocked
-                ? adaptAccentColor(region.accentColor, theme)
-                : adaptMapFill(region.fillColor, theme);
-            const strokeColor =
-              isHovered || isLocked ? 'var(--theme-map-active-stroke)' : palette.inkColor;
-            const strokeWidth = isHovered ? 1.65 : isLocked ? 1.45 : 0.85;
-            const liftY = isHovered ? -8 : isLocked ? -4 : 0;
-            const targetScale = isHovered
-              ? shape.hoverScale
-              : isLocked
-                ? Math.min(shape.hoverScale, 1.045)
-                : 1;
-
+            const id = shape.region.id;
             return (
-              <g
-                key={region.id}
-                transform={`translate(${cx}, ${cy})`}
-                className="cursor-pointer outline-none"
-                role="button"
-                tabIndex={0}
-                aria-label={`${region.name}（${region.seat}）：${region.tagline}`}
-                aria-pressed={isLocked}
-                onMouseEnter={() => onHoverRegion(region.id)}
-                onFocus={() => onHoverRegion(region.id)}
-                onBlur={() => {
-                  if (hoveredRegionId === region.id) onHoverRegion(null);
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleLockRegion(region.id);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onToggleLockRegion(region.id);
-                  }
-                }}
-              >
-                <motion.g
-                  initial={false}
-                  animate={{ y: liftY, scale: targetScale }}
-                  transition={{ type: 'spring', stiffness: 350, damping: 26, mass: 0.78 }}
-                >
-                  <g transform={`translate(${-cx}, ${-cy})`}>
-                    {shape.insetHitAreas.map((box, idx) => (
-                      <rect
-                        key={idx}
-                        x={box.x}
-                        y={box.y}
-                        width={box.width}
-                        height={box.height}
-                        fill="transparent"
-                      />
-                    ))}
-                    <path
-                      d={shape.pathD}
-                      fill={fillColor}
-                      fillOpacity={region.isOuterFujian && !isHovered && !isLocked ? 0.72 : 0.96}
-                      stroke={strokeColor}
-                      strokeWidth={strokeWidth}
-                      strokeDasharray={region.isOuterFujian && !isHovered && !isLocked ? '3 2' : undefined}
-                      strokeLinejoin="round"
-                      filter={
-                        isHovered
-                          ? 'url(#hist-float-shadow)'
-                          : isLocked
-                            ? 'url(#hist-lock-shadow)'
-                            : undefined
-                      }
-                      style={{
-                        transition: 'fill 200ms ease, fill-opacity 200ms ease, stroke 200ms ease',
-                      }}
-                    />
-                  </g>
-                </motion.g>
-              </g>
+              <HistoricalRegionItem
+                key={id}
+                shape={shape}
+                isHovered={id === hoveredRegionId}
+                isLocked={id === lockedRegionId}
+                theme={theme}
+                inkColor={palette.inkColor}
+                onHoverRegion={onHoverRegion}
+                onBlurRegion={onBlurRegion}
+                onToggleLockRegion={onToggleLockRegion}
+              />
             );
           })}
 
@@ -654,7 +702,7 @@ export function HistoricalMap({
         {/* Floating On-Map Preview Card (Marker takes priority over region when hovered) */}
         <AnimatePresence>
           {hoveredMarker && tooltipStyle ? (
-            <motion.div
+            <m.div
               key={`marker-${hoveredMarker.id}`}
               initial={{ opacity: 0, y: 6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -677,9 +725,9 @@ export function HistoricalMap({
               <div className="mt-2 border-t border-line/70 pt-1.5 text-[10px] font-medium text-primary">
                 點擊標點 → 鎖定轄區並展開原民圖文考據
               </div>
-            </motion.div>
+            </m.div>
           ) : hoveredShape && tooltipStyle ? (
-            <motion.div
+            <m.div
               key={hoveredShape.region.id}
               initial={{ opacity: 0, y: 6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -723,7 +771,7 @@ export function HistoricalMap({
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           ) : null}
         </AnimatePresence>
       </div>
@@ -752,4 +800,4 @@ export function HistoricalMap({
       </div>
     </section>
   );
-}
+});

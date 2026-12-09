@@ -1,12 +1,18 @@
+import { memo } from 'react';
 import { Feather, History, Map as MapIcon } from 'lucide-react';
-import { TIMELINE_ITEMS, type TimelineEraId } from '../data/historicalEras';
+import { TIMELINE_ITEMS, type TimelineEraId } from '../data/historicalMeta';
 
 interface EraTimelineBarProps {
   selectedEra: TimelineEraId;
   onSelectEra: (era: TimelineEraId) => void;
+  onPrefetchHistorical?: () => void;
 }
 
-export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps) {
+export const EraTimelineBar = memo(function EraTimelineBar({
+  selectedEra,
+  onSelectEra,
+  onPrefetchHistorical,
+}: EraTimelineBarProps) {
   const iconAccentClass =
     selectedEra === 'modern'
       ? 'text-accent'
@@ -46,6 +52,8 @@ export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps
                   key={item.id}
                   type="button"
                   aria-pressed={isActive}
+                  onMouseEnter={!isModern ? onPrefetchHistorical : undefined}
+                  onFocus={!isModern ? onPrefetchHistorical : undefined}
                   onClick={() => onSelectEra(item.id)}
                   className={`group relative flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-left transition-all duration-200 ${
                     isActive
@@ -102,4 +110,4 @@ export function EraTimelineBar({ selectedEra, onSelectEra }: EraTimelineBarProps
       </div>
     </section>
   );
-}
+});
