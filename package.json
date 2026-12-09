@@ -10,16 +10,15 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "optimize:images": "node scripts/optimizeImages.mjs",
+    "generate:maps": "node scripts/generateMapShapes.mjs"
   },
   "dependencies": {
-    "d3-geo": "^3.1.1",
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.527.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "taiwan-atlas": "^2021.9.20",
-    "topojson-client": "^3.1.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.11",
@@ -28,8 +27,12 @@
     "@types/react-dom": "^19.1.6",
     "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^4.6.0",
+    "d3-geo": "^3.1.1",
     "gh-pages": "^6.3.0",
+    "sharp": "^0.35.6",
+    "taiwan-atlas": "^2021.9.20",
     "tailwindcss": "^4.1.11",
+    "topojson-client": "^3.1.0",
     "typescript": "~5.8.3",
     "vite": "^7.0.4"
   }

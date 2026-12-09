@@ -1,10 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { optimizeSingleImage } from './optimizeImages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const OUTPUT_DIR = path.join(ROOT_DIR, 'public', 'images', 'indigenous');
+const RAW_CACHE_DIR = path.join(__dirname, '.cache', 'indigenous-raw');
 
 const USER_AGENT =
   'TaiwanTerroirHistoricalAtlas/1.0 (https://github.com/ubuntu030/taiwan-terroir; educational archival atlas)';
@@ -162,6 +164,7 @@ async function queryBatchMetadata(items) {
 
 async function main() {
   await fs.mkdir(OUTPUT_DIR, { recursive: true });
+  await fs.mkdir(RAW_CACHE_DIR, { recursive: true });
 
   const batches = [TARGET_IMAGES.slice(0, 8), TARGET_IMAGES.slice(8, 16)];
   const metadataByTitle = new Map();
@@ -178,14 +181,21 @@ async function main() {
 
   for (let i = 0; i < TARGET_IMAGES.length; i++) {
     const item = TARGET_IMAGES[i];
-    const destPath = path.join(OUTPUT_DIR, item.slug);
+    const baseName = path.basename(item.slug, path.extname(item.slug));
+    const rawDestPath = path.join(RAW_CACHE_DIR, item.slug);
+    const webpDestPath = path.join(OUTPUT_DIR, `${baseName}.webp`);
+    const thumbDestPath = path.join(OUTPUT_DIR, 'thumbs', `${baseName}.webp`);
 
-    // Check if already downloaded & valid
+    // Check if already downloaded & converted
     try {
-      const existing = await fs.readFile(destPath);
-      if (isValidImageBuffer(existing)) {
-        console.log(`[SKIP] ${item.slug} already exists (${existing.length} bytes)`);
-        results.push({ slug: item.slug, bytes: existing.length, status: 'cached' });
+      const [existingRaw] = await Promise.all([
+        fs.readFile(rawDestPath),
+        fs.access(webpDestPath),
+        fs.access(thumbDestPath),
+      ]);
+      if (isValidImageBuffer(existingRaw)) {
+        console.log(`[SKIP] ${baseName}.webp already exists`);
+        results.push({ slug: `${baseName}.webp`, status: 'cached' });
         continue;
       }
     } catch {
@@ -206,12 +216,14 @@ async function main() {
     );
 
     const buf = await downloadBufferWithRetry(downloadUrl);
-    await fs.writeFile(destPath, buf);
+    await fs.writeFile(rawDestPath, buf);
+    const optimized = await optimizeSingleImage(buf, baseName);
     results.push({
-      slug: item.slug,
-      bytes: buf.length,
-      width: ii.width,
-      height: ii.height,
+      slug: optimized.fileName,
+      fullBytes: optimized.fullBytes,
+      thumbBytes: optimized.thumbBytes,
+      width: optimized.width,
+      height: optimized.height,
       license,
       descriptionUrl: ii.descriptionurl,
     });

@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { memo, useMemo } from 'react';
+import { AnimatePresence, m } from 'framer-motion';
 import { Lock, Sparkles } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, type ThemeId } from '../context/ThemeContext';
 import { adaptAccentColor, adaptMapFill } from '../utils/themeColors';
 import {
   MAP_HEIGHT,
@@ -20,6 +20,7 @@ interface TaiwanMapProps {
   matchingCountyIds: Set<string>;
   hasActiveFilter: boolean;
   onHoverCounty: (countyId: string | null) => void;
+  onBlurCounty: (countyId: string) => void;
   onToggleLockCounty: (countyId: string) => void;
   onClearLock: () => void;
 }
@@ -37,12 +38,136 @@ const COMPACT_CITY_CALLOUTS: { moiName: string; shortLabel: string; dx: number; 
   { moiName: '嘉義市', shortLabel: '嘉市', dx: -18, dy: 0 },
 ];
 
-export function TaiwanMap({
+interface CountyPolygonItemProps {
+  shape: CountyGeoShape;
+  isHovered: boolean;
+  isLocked: boolean;
+  isMatched: boolean;
+  hasActiveFilter: boolean;
+  theme: ThemeId;
+  onHoverCounty: (countyId: string | null) => void;
+  onBlurCounty: (countyId: string) => void;
+  onToggleLockCounty: (countyId: string) => void;
+}
+
+const CountyPolygonItem = memo(function CountyPolygonItem({
+  shape,
+  isHovered,
+  isLocked,
+  isMatched,
+  hasActiveFilter,
+  theme,
+  onHoverCounty,
+  onBlurCounty,
+  onToggleLockCounty,
+}: CountyPolygonItemProps) {
+  const id = shape.profile.id;
+  const [cx, cy] = shape.bboxCenter;
+  const hitBox = INSET_HIT_AREAS[shape.profile.moiName];
+
+  const adaptedAccent = adaptAccentColor(shape.profile.accentColor, theme);
+  const fillColor =
+    isHovered || isLocked
+      ? adaptedAccent
+      : hasActiveFilter && isMatched
+        ? 'var(--theme-map-match-fill)'
+        : adaptMapFill(shape.profile.mapFill, theme);
+
+  const fillOpacity =
+    isHovered || isLocked
+      ? 0.96
+      : hasActiveFilter && !isMatched
+        ? 0.34
+        : 1;
+
+  const strokeColor =
+    isHovered || isLocked ? 'var(--theme-map-active-stroke)' : 'var(--theme-map-stroke)';
+
+  const strokeWidth = isHovered ? 1.55 : isLocked ? 1.35 : 0.72;
+  const liftY = isHovered ? -8 : isLocked ? -4 : 0;
+  const targetScale = isHovered
+    ? shape.hoverScale
+    : isLocked
+      ? Math.min(shape.hoverScale, 1.055)
+      : 1;
+
+  return (
+    <g
+      transform={`translate(${cx}, ${cy})`}
+      className="cursor-pointer outline-none"
+      role="button"
+      tabIndex={0}
+      aria-label={`${shape.profile.displayName}：${shape.profile.tagline}`}
+      aria-pressed={isLocked}
+      onMouseEnter={() => onHoverCounty(id)}
+      onFocus={() => onHoverCounty(id)}
+      onBlur={() => onBlurCounty(id)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggleLockCounty(id);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onToggleLockCounty(id);
+        }
+      }}
+    >
+      <m.g
+        initial={false}
+        animate={{
+          y: liftY,
+          scale: targetScale,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 360,
+          damping: 26,
+          mass: 0.75,
+        }}
+      >
+        <g transform={`translate(${-cx}, ${-cy})`}>
+          {/* Generous transparent hit area for scattered offshore islands */}
+          {hitBox && (
+            <rect
+              x={hitBox.x}
+              y={hitBox.y}
+              width={hitBox.width}
+              height={hitBox.height}
+              fill="transparent"
+            />
+          )}
+          <path
+            d={shape.pathD}
+            fill={fillColor}
+            fillOpacity={fillOpacity}
+            stroke={strokeColor}
+            strokeWidth={strokeWidth}
+            strokeLinejoin="round"
+            filter={
+              isHovered
+                ? 'url(#county-float-shadow)'
+                : isLocked
+                  ? 'url(#county-lock-shadow)'
+                  : undefined
+            }
+            style={{
+              transition: 'fill 200ms ease, fill-opacity 200ms ease, stroke 200ms ease',
+            }}
+          />
+        </g>
+      </m.g>
+    </g>
+  );
+});
+
+export const TaiwanMap = memo(function TaiwanMap({
   hoveredCountyId,
   lockedCountyId,
   matchingCountyIds,
   hasActiveFilter,
   onHoverCounty,
+  onBlurCounty,
   onToggleLockCounty,
   onClearLock,
 }: TaiwanMapProps) {
@@ -139,7 +264,14 @@ export function TaiwanMap({
         >
           <defs>
             {/* Warm editorial elevation shadow for hovered county */}
-            <filter id="county-float-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <filter
+              id="county-float-shadow"
+              x="-12%"
+              y="-10%"
+              width="124%"
+              height="126%"
+              colorInterpolationFilters="sRGB"
+            >
               <feDropShadow
                 dx="0"
                 dy="8"
@@ -148,7 +280,14 @@ export function TaiwanMap({
                 floodOpacity="0.28"
               />
             </filter>
-            <filter id="county-lock-shadow" x="-25%" y="-25%" width="150%" height="150%">
+            <filter
+              id="county-lock-shadow"
+              x="-12%"
+              y="-10%"
+              width="124%"
+              height="126%"
+              colorInterpolationFilters="sRGB"
+            >
               <feDropShadow
                 dx="0"
                 dy="4"
@@ -271,110 +410,19 @@ export function TaiwanMap({
           {/* 22 Counties Interactive Polygons (ordered with hovered last) */}
           {orderedShapes.map((shape) => {
             const id = shape.profile.id;
-            const isHovered = id === hoveredCountyId;
-            const isLocked = id === lockedCountyId;
-            const isMatched = matchingCountyIds.has(id);
-            const [cx, cy] = shape.bboxCenter;
-            const hitBox = INSET_HIT_AREAS[shape.profile.moiName];
-
-            const adaptedAccent = adaptAccentColor(shape.profile.accentColor, theme);
-            const fillColor = isHovered || isLocked
-              ? adaptedAccent
-              : hasActiveFilter && isMatched
-                ? 'var(--theme-map-match-fill)'
-                : adaptMapFill(shape.profile.mapFill, theme);
-
-            const fillOpacity =
-              isHovered || isLocked
-                ? 0.96
-                : hasActiveFilter && !isMatched
-                  ? 0.34
-                  : 1;
-
-            const strokeColor =
-              isHovered || isLocked
-                ? 'var(--theme-map-active-stroke)'
-                : 'var(--theme-map-stroke)';
-
-            const strokeWidth = isHovered ? 1.55 : isLocked ? 1.35 : 0.72;
-
-            const liftY = isHovered ? -8 : isLocked ? -4 : 0;
-            const targetScale = isHovered
-              ? shape.hoverScale
-              : isLocked
-                ? Math.min(shape.hoverScale, 1.055)
-                : 1;
-
             return (
-              <g
+              <CountyPolygonItem
                 key={id}
-                transform={`translate(${cx}, ${cy})`}
-                className="cursor-pointer outline-none"
-                role="button"
-                tabIndex={0}
-                aria-label={`${shape.profile.displayName}：${shape.profile.tagline}`}
-                aria-pressed={isLocked}
-                onMouseEnter={() => onHoverCounty(id)}
-                onFocus={() => onHoverCounty(id)}
-                onBlur={() => {
-                  if (hoveredCountyId === id) onHoverCounty(null);
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleLockCounty(id);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onToggleLockCounty(id);
-                  }
-                }}
-              >
-                <motion.g
-                  initial={false}
-                  animate={{
-                    y: liftY,
-                    scale: targetScale,
-                  }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 360,
-                    damping: 26,
-                    mass: 0.75,
-                  }}
-                >
-                  <g transform={`translate(${-cx}, ${-cy})`}>
-                    {/* Generous transparent hit area for scattered offshore islands */}
-                    {hitBox && (
-                      <rect
-                        x={hitBox.x}
-                        y={hitBox.y}
-                        width={hitBox.width}
-                        height={hitBox.height}
-                        fill="transparent"
-                      />
-                    )}
-                    <path
-                      d={shape.pathD}
-                      fill={fillColor}
-                      fillOpacity={fillOpacity}
-                      stroke={strokeColor}
-                      strokeWidth={strokeWidth}
-                      strokeLinejoin="round"
-                      filter={
-                        isHovered
-                          ? 'url(#county-float-shadow)'
-                          : isLocked
-                            ? 'url(#county-lock-shadow)'
-                            : undefined
-                      }
-                      style={{
-                        transition: 'fill 200ms ease, fill-opacity 200ms ease, stroke 200ms ease',
-                      }}
-                    />
-                  </g>
-                </motion.g>
-              </g>
+                shape={shape}
+                isHovered={id === hoveredCountyId}
+                isLocked={id === lockedCountyId}
+                isMatched={matchingCountyIds.has(id)}
+                hasActiveFilter={hasActiveFilter}
+                theme={theme}
+                onHoverCounty={onHoverCounty}
+                onBlurCounty={onBlurCounty}
+                onToggleLockCounty={onToggleLockCounty}
+              />
             );
           })}
 
@@ -406,7 +454,7 @@ export function TaiwanMap({
         {/* Floating On-Map Specialty Preview Card (Desktop Hover) */}
         <AnimatePresence>
           {hoveredShape && tooltipStyle && (
-            <motion.div
+            <m.div
               key={hoveredShape.profile.id}
               initial={{ opacity: 0, y: 6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -451,7 +499,7 @@ export function TaiwanMap({
                   ))}
                 </ul>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -486,4 +534,4 @@ export function TaiwanMap({
       </div>
     </section>
   );
-}
+});
