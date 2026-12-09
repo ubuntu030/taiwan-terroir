@@ -19,8 +19,22 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var valid = { washi: true, archival: true, nocturne: true };
+          var stored = window.localStorage.getItem('taiwan-terroir-theme');
+          var theme = stored && valid[stored] ? stored : 'archival';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme === 'nocturne' ? 'dark' : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'archival';
+          document.documentElement.style.colorScheme = 'light';
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-washi text-ink antialiased selection:bg-terracotta/20 selection:text-ink">
+  <body class="bg-canvas text-fg antialiased selection:bg-accent/20 selection:text-fg">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

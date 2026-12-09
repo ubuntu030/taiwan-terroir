@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, EyeOff, Lock, ScrollText, Sparkles } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import type { HistoricalEraProfile } from '../data/historicalEras';
 import {
   INDIGENOUS_MAP_LAYERS,
@@ -18,6 +19,12 @@ import {
   TAIWAN_INSET_BORDERS,
   TROPIC_OF_CANCER_Y,
 } from '../utils/taiwanMap';
+import {
+  adaptAccentColor,
+  adaptEraPalette,
+  adaptMapFill,
+  adaptOverlayLineColor,
+} from '../utils/themeColors';
 import { StampBadge } from './StampBadge';
 
 interface HistoricalMapProps {
@@ -47,8 +54,14 @@ export function HistoricalMap({
   onClearLock,
   onHighlightImage,
 }: HistoricalMapProps) {
+  const { theme } = useTheme();
   const [showIndigenousLayer, setShowIndigenousLayer] = useState(true);
   const [hoveredMarker, setHoveredMarker] = useState<IndigenousMapMarker | null>(null);
+
+  const palette = useMemo(
+    () => adaptEraPalette(era.palette, theme),
+    [era.palette, theme]
+  );
 
   const shapes = HISTORICAL_MAP_SHAPES[era.id];
   const overlayLines = ERA_CARTOGRAPHIC_LINES[era.id];
@@ -102,24 +115,24 @@ export function HistoricalMap({
   }, [hoveredMarker, hoveredShape]);
 
   const isAustronesian = era.id === 'austronesian';
-  const eraAccentText = isAustronesian ? 'text-austronesian' : 'text-archival';
+  const eraAccentText = isAustronesian ? 'text-austronesian' : 'text-heritage';
 
   return (
     <section
       aria-label={`${era.label}互動歷史輿圖`}
-      className="relative flex flex-col justify-between rounded-xl border bg-ivory p-4 shadow-editorial-sm sm:p-6"
+      className="relative flex flex-col justify-between rounded-xl border bg-surface p-4 shadow-editorial-sm sm:p-6"
       style={{
-        borderColor: era.palette.borderColor,
+        borderColor: palette.borderColor,
       }}
     >
       {/* Top Map Caption */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
         <div className="flex items-center gap-2">
           <ScrollText className={`h-3.5 w-3.5 ${eraAccentText}`} aria-hidden="true" />
-          <span className="font-serif-editorial font-bold tracking-[0.06em] text-ink">
+          <span className="font-serif-editorial font-bold tracking-[0.06em] text-fg">
             {era.cartoucheTitle}
           </span>
-          <span className="text-sand">·</span>
+          <span className="text-line">·</span>
           <span className="font-display-en tabular-nums tracking-[0.08em]">{era.years}</span>
         </div>
 
@@ -132,7 +145,7 @@ export function HistoricalMap({
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                 showIndigenousLayer
                   ? 'border-austronesian/40 bg-austronesian/12 text-austronesian hover:bg-austronesian/20'
-                  : 'border-sand bg-washi text-ink-muted hover:border-forest hover:text-ink'
+                  : 'border-line bg-surface-subtle text-fg-muted hover:border-primary hover:text-fg'
               }`}
             >
               {showIndigenousLayer ? (
@@ -151,7 +164,7 @@ export function HistoricalMap({
               className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                 isAustronesian
                   ? 'border-austronesian/40 bg-austronesian/10 text-austronesian hover:bg-austronesian/20'
-                  : 'border-archival/40 bg-archival/10 text-archival hover:bg-archival/20'
+                  : 'border-heritage/40 bg-heritage/10 text-heritage hover:bg-heritage/20'
               }`}
             >
               <Lock className="h-3 w-3" aria-hidden="true" />
@@ -182,16 +195,28 @@ export function HistoricalMap({
         >
           <defs>
             <filter id="hist-float-shadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="8" stdDeviation="5.5" floodColor="#1D2A23" floodOpacity="0.3" />
+              <feDropShadow
+                dx="0"
+                dy="8"
+                stdDeviation="5.5"
+                floodColor="var(--theme-map-shadow-float)"
+                floodOpacity="0.3"
+              />
             </filter>
             <filter id="hist-lock-shadow" x="-25%" y="-25%" width="150%" height="150%">
-              <feDropShadow dx="0" dy="4" stdDeviation="3.2" floodColor="#234E3F" floodOpacity="0.22" />
+              <feDropShadow
+                dx="0"
+                dy="4"
+                stdDeviation="3.2"
+                floodColor="var(--theme-map-shadow-lock)"
+                floodOpacity="0.22"
+              />
             </filter>
             <pattern id={`hist-grid-${era.id}`} width="28" height="28" patternUnits="userSpaceOnUse">
               <path
                 d="M 28 0 L 0 0 0 28"
                 fill="none"
-                stroke={era.palette.gridColor}
+                stroke={palette.gridColor}
                 strokeWidth="0.5"
                 strokeOpacity="0.5"
               />
@@ -205,8 +230,8 @@ export function HistoricalMap({
             width="453"
             height="618"
             rx="14"
-            fill={era.palette.canvasBg}
-            stroke={era.palette.borderColor}
+            fill={palette.canvasBg}
+            stroke={palette.borderColor}
             strokeWidth="1.1"
             onClick={() => {
               if (lockedRegionId) onClearLock();
@@ -230,9 +255,9 @@ export function HistoricalMap({
               width="86"
               height="74"
               rx="4"
-              fill="#FCF9F3"
-              fillOpacity="0.88"
-              stroke={era.palette.highlightColor}
+              fill="var(--theme-surface)"
+              fillOpacity="0.9"
+              stroke={palette.highlightColor}
               strokeWidth="1.1"
             />
             <rect
@@ -242,7 +267,7 @@ export function HistoricalMap({
               height="67"
               rx="2"
               fill="none"
-              stroke={era.palette.highlightColor}
+              stroke={palette.highlightColor}
               strokeWidth="0.45"
               strokeOpacity="0.6"
             />
@@ -250,7 +275,7 @@ export function HistoricalMap({
               x="43"
               y="26"
               textAnchor="middle"
-              fill={era.palette.highlightColor}
+              fill={palette.highlightColor}
               fontSize="10.5"
               fontWeight="700"
               fontFamily="Noto Serif TC, serif"
@@ -263,14 +288,14 @@ export function HistoricalMap({
               y1="34"
               x2="72"
               y2="34"
-              stroke={era.palette.borderColor}
+              stroke={palette.borderColor}
               strokeWidth="0.7"
             />
             <text
               x="43"
               y="49"
               textAnchor="middle"
-              fill={era.palette.inkColor}
+              fill={palette.inkColor}
               fontSize="8.5"
               fontFamily="Noto Sans TC, sans-serif"
             >
@@ -280,7 +305,7 @@ export function HistoricalMap({
               x="43"
               y="62"
               textAnchor="middle"
-              fill="#546258"
+              fill="var(--theme-fg-muted)"
               fontSize="7.8"
               fontFamily="Cormorant Garamond, serif"
               letterSpacing="0.06em"
@@ -290,22 +315,22 @@ export function HistoricalMap({
           </g>
 
           {/* Tropic of Cancer Reference */}
-          <g className="pointer-events-none" opacity="0.62">
+          <g className="pointer-events-none" opacity="0.65">
             <line
               x1="16"
               y1={TROPIC_OF_CANCER_Y}
               x2="448"
               y2={TROPIC_OF_CANCER_Y}
-              stroke="#C85A32"
+              stroke="var(--theme-accent-decorative)"
               strokeWidth="0.8"
               strokeDasharray="4 4"
-              strokeOpacity="0.5"
+              strokeOpacity="0.55"
             />
             <text
               x="442"
               y={TROPIC_OF_CANCER_Y - 6}
               textAnchor="end"
-              fill="#C85A32"
+              fill="var(--theme-accent-decorative)"
               fontSize="8"
               letterSpacing="0.08em"
             >
@@ -314,16 +339,16 @@ export function HistoricalMap({
           </g>
 
           {/* Compass Rose */}
-          <g className="pointer-events-none" transform="translate(418, 22)" opacity="0.68">
-            <circle cx="0" cy="0" r="14" fill="none" stroke={era.palette.inkColor} strokeWidth="0.7" />
-            <path d="M0 -18 L3 -4 L0 -7 L-3 -4 Z" fill={era.palette.highlightColor} />
-            <path d="M0 18 L2.5 5 L0 7 L-2.5 5 Z" fill={era.palette.inkColor} opacity="0.45" />
-            <line x1="-16" y1="0" x2="16" y2="0" stroke={era.palette.inkColor} strokeWidth="0.6" opacity="0.45" />
+          <g className="pointer-events-none" transform="translate(418, 22)" opacity="0.7">
+            <circle cx="0" cy="0" r="14" fill="none" stroke={palette.inkColor} strokeWidth="0.7" />
+            <path d="M0 -18 L3 -4 L0 -7 L-3 -4 Z" fill={palette.highlightColor} />
+            <path d="M0 18 L2.5 5 L0 7 L-2.5 5 Z" fill={palette.inkColor} opacity="0.45" />
+            <line x1="-16" y1="0" x2="16" y2="0" stroke={palette.inkColor} strokeWidth="0.6" opacity="0.45" />
             <text
               x="0"
               y="-20"
               textAnchor="middle"
-              fill={era.palette.inkColor}
+              fill={palette.inkColor}
               fontSize="8"
               fontWeight="600"
               fontFamily="Cormorant Garamond, serif"
@@ -340,9 +365,9 @@ export function HistoricalMap({
                 <g key={border.id}>
                   <path
                     d={border.pathD}
-                    fill="#FCF9F3"
-                    fillOpacity="0.42"
-                    stroke="#9F927D"
+                    fill="var(--theme-surface)"
+                    fillOpacity="0.46"
+                    stroke="var(--theme-map-inset-stroke)"
                     strokeWidth="0.85"
                     strokeDasharray="4 3"
                   />
@@ -350,7 +375,7 @@ export function HistoricalMap({
                     <text
                       x={info.x}
                       y={info.y}
-                      fill="#546258"
+                      fill="var(--theme-fg-muted)"
                       fontSize="8.5"
                       fontWeight="500"
                       letterSpacing="0.06em"
@@ -370,8 +395,12 @@ export function HistoricalMap({
             const isLocked = region.id === lockedRegionId;
             const [cx, cy] = shape.bboxCenter;
 
-            const fillColor = isHovered || isLocked ? region.accentColor : region.fillColor;
-            const strokeColor = isHovered || isLocked ? '#FCF9F3' : era.palette.inkColor;
+            const fillColor =
+              isHovered || isLocked
+                ? adaptAccentColor(region.accentColor, theme)
+                : adaptMapFill(region.fillColor, theme);
+            const strokeColor =
+              isHovered || isLocked ? 'var(--theme-map-active-stroke)' : palette.inkColor;
             const strokeWidth = isHovered ? 1.65 : isLocked ? 1.45 : 0.85;
             const liftY = isHovered ? -8 : isLocked ? -4 : 0;
             const targetScale = isHovered
@@ -454,15 +483,15 @@ export function HistoricalMap({
                 cy="576"
                 r="18"
                 fill="none"
-                stroke="#1E6173"
+                stroke="var(--theme-map-lanyu)"
                 strokeWidth="0.9"
                 strokeDasharray="3 2.5"
-                opacity="0.75"
+                opacity="0.82"
               />
               <text
                 x="392"
                 y="579"
-                fill="#1E6173"
+                fill="var(--theme-map-lanyu)"
                 fontSize="8.2"
                 fontWeight="700"
                 fontFamily="Noto Serif TC, serif"
@@ -479,11 +508,11 @@ export function HistoricalMap({
                 key={i}
                 d={line.d}
                 fill="none"
-                stroke={line.stroke}
+                stroke={adaptOverlayLineColor(line.stroke, theme)}
                 strokeWidth={line.strokeWidth}
                 strokeDasharray={line.dashArray}
                 strokeLinecap="round"
-                opacity="0.82"
+                opacity="0.86"
               />
             ))}
           </g>
@@ -501,8 +530,8 @@ export function HistoricalMap({
                       y="-3.5"
                       width="7"
                       height="7"
-                      fill="#C85A32"
-                      stroke="#FCF9F3"
+                      fill="var(--theme-accent-decorative)"
+                      stroke="var(--theme-map-label-halo)"
                       strokeWidth="1.2"
                       transform="rotate(45)"
                     />
@@ -511,8 +540,8 @@ export function HistoricalMap({
                       cx="0"
                       cy="0"
                       r={isFort ? 3.4 : 2.8}
-                      fill={isFort ? '#1D2A23' : '#234E3F'}
-                      stroke="#FCF9F3"
+                      fill={isFort ? 'var(--theme-map-pin-fort)' : 'var(--theme-map-pin-port)'}
+                      stroke="var(--theme-map-label-halo)"
                       strokeWidth="1"
                     />
                   )}
@@ -522,8 +551,8 @@ export function HistoricalMap({
                     textAnchor={pt.align === 'left' ? 'end' : 'start'}
                     fontSize="7.4"
                     fontWeight="600"
-                    fill="#1D2A23"
-                    stroke="#FCF9F3"
+                    fill="var(--theme-fg)"
+                    stroke="var(--theme-map-label-halo)"
                     strokeWidth="2.4"
                     paintOrder="stroke"
                   >
@@ -542,7 +571,7 @@ export function HistoricalMap({
                   key={`indig-line-${i}`}
                   d={line.d}
                   fill="none"
-                  stroke={line.stroke}
+                  stroke={adaptOverlayLineColor(line.stroke, theme)}
                   strokeWidth={line.strokeWidth}
                   strokeDasharray={line.dashArray}
                   strokeLinecap="round"
@@ -588,14 +617,18 @@ export function HistoricalMap({
                       cy="0"
                       r={isMarkerHovered ? 6.2 : 5}
                       fill="none"
-                      stroke="#8B3E2F"
+                      stroke="var(--theme-austronesian)"
                       strokeWidth="1.2"
                       strokeOpacity="0.6"
                     />
                     <path
                       d="M0 -4.2 L4.2 0 L0 4.2 L-4.2 0 Z"
-                      fill={isMarkerHovered ? '#C85A32' : '#8B3E2F'}
-                      stroke="#FCF9F3"
+                      fill={
+                        isMarkerHovered
+                          ? 'var(--theme-accent-decorative)'
+                          : 'var(--theme-austronesian)'
+                      }
+                      stroke="var(--theme-map-label-halo)"
                       strokeWidth="1.1"
                     />
                     <text
@@ -604,8 +637,8 @@ export function HistoricalMap({
                       textAnchor={marker.align === 'left' ? 'end' : 'start'}
                       fontSize="7.4"
                       fontWeight="700"
-                      fill="#7D3223"
-                      stroke="#FCF9F3"
+                      fill="var(--theme-map-marker-text)"
+                      stroke="var(--theme-map-label-halo)"
                       strokeWidth="2.5"
                       paintOrder="stroke"
                     >
@@ -628,20 +661,20 @@ export function HistoricalMap({
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={tooltipStyle}
-              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-austronesian/50 bg-ivory/97 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
+              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-austronesian/50 bg-surface/96 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
             >
               <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-austronesian">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 <span>原民史蹟地標 · {hoveredMarker.peoples}</span>
               </div>
-              <h3 className="mt-1 font-serif-editorial text-sm font-bold text-ink">
+              <h3 className="mt-1 font-serif-editorial text-sm font-bold text-fg">
                 {hoveredMarker.name}
               </h3>
-              <p className="text-[10px] font-medium text-archival">{hoveredMarker.subLabel}</p>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">
+              <p className="text-[10px] font-medium text-heritage">{hoveredMarker.subLabel}</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-fg-muted">
                 {hoveredMarker.summary}
               </p>
-              <div className="mt-2 border-t border-sand/70 pt-1.5 text-[10px] font-medium text-forest">
+              <div className="mt-2 border-t border-line/70 pt-1.5 text-[10px] font-medium text-primary">
                 點擊標點 → 鎖定轄區並展開原民圖文考據
               </div>
             </motion.div>
@@ -653,37 +686,37 @@ export function HistoricalMap({
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={tooltipStyle}
-              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-sand-strong bg-ivory/96 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
+              className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-line-strong bg-surface/96 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="block text-[10px] font-medium tracking-[0.1em] text-ink-muted">
+                  <span className="block text-[10px] font-medium tracking-[0.1em] text-fg-muted">
                     {era.label} · {hoveredShape.region.seat}
                   </span>
-                  <h3 className="mt-0.5 font-serif-editorial text-base font-bold text-ink">
+                  <h3 className="mt-0.5 font-serif-editorial text-base font-bold text-fg">
                     {hoveredShape.region.name}
                   </h3>
                 </div>
                 <StampBadge
                   text={hoveredShape.region.stampText}
-                  color={hoveredShape.region.accentColor}
+                  color={adaptAccentColor(hoveredShape.region.accentColor, theme)}
                   size="sm"
                 />
               </div>
 
-              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-muted">
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-fg-muted">
                 {hoveredShape.region.tagline}
               </p>
 
-              <div className="mt-2 border-t border-sand/70 pt-2">
-                <span className="block text-[10px] font-semibold tracking-[0.06em] text-forest">
+              <div className="mt-2 border-t border-line/70 pt-2">
+                <span className="block text-[10px] font-semibold tracking-[0.06em] text-primary">
                   當代代表物產與產業
                 </span>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {hoveredShape.region.eraProducts.map((p) => (
                     <span
                       key={p.name}
-                      className="rounded border border-sand bg-washi px-1.5 py-0.5 text-[11px] font-medium text-ink"
+                      className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-fg"
                     >
                       {p.name}
                     </span>
@@ -696,12 +729,15 @@ export function HistoricalMap({
       </div>
 
       {/* Bottom Legend */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-sand/80 pt-3 text-[11px] text-ink-muted">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line/80 pt-3 text-[11px] text-fg-muted">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span
               className="inline-block h-2.5 w-4 rounded-sm border"
-              style={{ borderColor: '#B23A2B', backgroundColor: 'rgba(200, 90, 50, 0.15)' }}
+              style={{
+                borderColor: 'var(--theme-accent)',
+                backgroundColor: 'var(--theme-map-route-tint)',
+              }}
             />
             {era.overlayCaption}
           </span>

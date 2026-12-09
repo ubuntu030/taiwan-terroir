@@ -9,30 +9,90 @@
 **Project:** Taiwan Terroir（島嶼風土誌）
 **Updated:** 2026-12-08
 **Category:** Cultural Atlas & Editorial Archive
-**Style Direction:** Editorial Washi × Swiss Modernism 2.0（和紙風土編輯誌 × 瑞士現代主義格線紀律）
+**Style Direction:** Semantic Editorial Washi × Swiss Modernism 2.0（語意化風土編輯誌 × 多主題古今輿圖系統）
 
 ---
 
 ## Global Rules
 
-### Color Palette
+### Semantic Token Architecture (`@theme inline` + `[data-theme]`)
 
-| Role | Hex | CSS Variable | Contrast & Usage Notes |
-|------|-----|--------------|------------------------|
-| Background (Washi) | `#F7F3EB` | `--color-washi` | Page canvas with subtle radial atmosphere & grain |
-| Surface / Card (Ivory) | `#FCF9F3` | `--color-ivory` | Elevated editorial cards, panels, modals |
-| Foreground / Ink | `#1D2A23` | `--color-ink` | Primary headings & body copy (>12:1 on Washi/Ivory) |
-| Muted Foreground | `#546258` | `--color-ink-muted` | Metadata, captions, secondary copy (~5.7:1 on Washi) |
-| Primary (Forest) | `#234E3F` | `--color-forest` | Primary actions, active states, focus rings (~8.9:1 with `#FCF9F3`) |
-| Primary Deep (Forest Deep) | `#1B3D31` | `--color-forest-deep` | Hover/pressed state for Forest surfaces |
-| On Primary | `#FCF9F3` | `--color-on-forest` | Text/icons on Forest surfaces |
-| Accent / CTA (Terracotta) | `#B34B24` | `--color-terracotta` | Tuned from `#C85A32` to pass WCAG AA 4.5:1 (~5.1:1 with `#FCF9F3`) |
-| Decorative Terracotta | `#C85A32` | `--color-terracotta-warm` | Decorative map strokes, 1px rules, or large (>=18pt) display accents only |
-| Historical Accent (Archival) | `#7A5C38` | `--color-archival` | Historical eras, indigenous archive badges & timelines (~5.8:1 on Ivory) |
-| Austronesian Crimson Earth | `#8B3E2F` | `--color-austronesian` | Austronesian/Indigenous heritage accents (~7.1:1 with `#FCF9F3`) |
-| Border (Sand) | `#DDD4C4` | `--color-sand` | 1px hairline grid dividers & card borders |
-| Border Strong | `#C9BDAA` | `--color-sand-strong` | Hover/active borders & structural rules |
-| Destructive | `#B91C1C` | `--color-destructive` | Error / clear states |
+All Tailwind utility colors (`bg-canvas`, `bg-surface`, `text-fg`, `border-line`, `bg-primary`, `text-accent`, etc.) resolve dynamically at runtime via `@theme inline` in [src/index.css](file:///e:/Coding/Javascript/ReactJS/taiwan-terroir/src/index.css) backed by `[data-theme]` CSS custom properties.
+
+| Semantic Token | Tailwind Class Prefix | Purpose & Hierarchy |
+|----------------|-----------------------|---------------------|
+| `--theme-canvas` | `canvas` | Primary page canvas; intentionally darker/warmer than `surface` to frame editorial cards |
+| `--theme-surface` | `surface` | Elevated primary cards, sticky detail panels, header bar, modals |
+| `--theme-surface-subtle` | `surface-subtle` | Nested tiles, specialty cards, tags, search input inside `surface` |
+| `--theme-fg` | `fg` | Primary headings & body copy (>10:1 contrast on `canvas`/`surface`) |
+| `--theme-fg-muted` | `fg-muted` | Metadata, captions, secondary copy (>=4.5:1 AA contrast) |
+| `--theme-fg-inverse` | `fg-inverse` | Text on filled `fg` chips (e.g., active gallery category pill) |
+| `--theme-line` | `line` | 1px hairline grid dividers & card borders |
+| `--theme-line-strong` | `line-strong` | Hover/active borders, modal frames & structural rules |
+| `--theme-primary` | `primary` | Primary actions, active tabs, focus rings |
+| `--theme-primary-hover` | `primary-hover` | Hover/pressed state for Primary surfaces |
+| `--theme-on-primary` | `on-primary` | Text/icons on filled `primary` buttons (dark ink in Nocturne, ivory in light themes) |
+| `--theme-accent` | `accent` | Modern mode highlight, active county pill, CTA accents |
+| `--theme-accent-decorative` | `accent-decorative` | Decorative map strokes, Tropic of Cancer line, compass pointer |
+| `--theme-on-accent` | `on-accent` | Text/icons on filled `accent` / `heritage` / `austronesian` surfaces |
+| `--theme-heritage` | `heritage` | Historical eras, archival citations & timeline accents |
+| `--theme-austronesian` | `austronesian` | Austronesian / Indigenous heritage badges & map markers |
+| `--theme-destructive` | `destructive` | Error / clear states |
+| `--theme-media-frame` | `media-frame` | Museum-dark stage for archival photos (preserved across all themes) |
+| `--theme-on-media` | `on-media` | Overlay badges & navigation controls over archival photos |
+| `--theme-scrim` | `scrim` | Modal backdrop scrim |
+
+### Curated Theme Palettes
+
+#### 1. 和紙日間 (`data-theme="washi"`, Light)
+| Token | Hex | Notes |
+|-------|-----|-------|
+| `--theme-canvas` | `#EFEAE0` | Warm natural washi canvas (clear separation from `#FCF9F3`) |
+| `--theme-surface` | `#FCF9F3` | Crisp editorial ivory panels |
+| `--theme-surface-subtle` | `#F4EFE5` | Nested inset cards & chips |
+| `--theme-fg` / `--theme-fg-muted` | `#1D2A23` / `#4E5D53` | Deep pine ink & muted sage (~6.2:1 on canvas) |
+| `--theme-primary` / `--theme-on-primary` | `#234E3F` / `#FCF9F3` | Taiwan Forest Green (~8.9:1 contrast) |
+| `--theme-accent` / `--theme-on-accent` | `#B34B24` / `#FCF9F3` | AA-tuned Terracotta (~5.1:1 contrast) |
+| `--theme-heritage` / `--theme-austronesian` | `#755733` / `#8B3E2F` | Archival sepia & Austronesian earth |
+
+#### 2. 古圖茶褐 (`data-theme="archival"`, Default · Sepia Cartography)
+| Token | Hex | Notes |
+|-------|-----|-------|
+| `--theme-canvas` | `#E6DBC7` | Aged parchment desk canvas |
+| `--theme-surface` | `#F4ECE0` | Warm vellum editorial panel |
+| `--theme-surface-subtle` | `#ECE1CE` | Recessed archival note surface |
+| `--theme-fg` / `--theme-fg-muted` | `#2B2118` / `#5F5041` | Iron-gall brown ink & warm umber |
+| `--theme-primary` / `--theme-on-primary` | `#3B523F` / `#F8F2E7` | Muted botanical moss |
+| `--theme-accent` / `--theme-on-accent` | `#9E3F1E` / `#F8F2E7` | Cinnabar seal vermilion |
+| `--theme-heritage` / `--theme-austronesian` | `#6C4A24` / `#7E3224` | Antique map bronze & crimson |
+
+#### 3. 夜讀墨青 (`data-theme="nocturne"`, Dark Reading Mode)
+| Token | Hex | Notes |
+|-------|-----|-------|
+| `--theme-canvas` | `#0F1613` | Deep nocturnal pine-slate canvas |
+| `--theme-surface` | `#17221D` | Elevated dark jade-charcoal card |
+| `--theme-surface-subtle` | `#1F2D27` | Nested tiles & subtle inputs |
+| `--theme-fg` / `--theme-fg-muted` | `#ECE6DA` / `#A4B1A8` | Soft warm ivory copy & misty sage metadata |
+| `--theme-primary` / `--theme-on-primary` | `#6EB096` / `#0E1713` | Luminous celadon (~7.4:1 on surface; dark text on filled buttons) |
+| `--theme-accent` / `--theme-on-accent` | `#E5835B` / `#14110E` | Warm kiln terracotta (~6.2:1 on surface) |
+| `--theme-heritage` / `--theme-austronesian` | `#D7AC6F` / `#E4836F` | Brushed archival gold & coral earth |
+
+### Multi-Layer Topographic Background & Surface Discipline
+
+- **3-Layer Canvas Backdrop (`App.tsx` + `src/index.css`):**
+  1. Base `--theme-canvas` with soft radial corner atmosphere (`--theme-glow-a`, `--theme-glow-b`).
+  2. `.terroir-topo`: Fixed pointer-events-none CSS `mask-image` tile rendering low-contrast topographic contour curves and cartographic crosshair ticks tinted by `--theme-pattern-color` (automatically adapting across light, sepia, and dark themes).
+  3. `.terroir-grain`: Subtle SVG `fractalNoise` paper texture at `--theme-grain-opacity`.
+- **Elevation Rhythm:** Page `canvas` -> `surface` cards (`1px solid var(--theme-line)`) -> `surface-subtle` nested items. Reserve `shadow-editorial-md` / `lg` for sticky detail panels, floating map tooltips, and modals.
+
+### Dynamic SVG Map & Data-Color Adaptation (`src/utils/themeColors.ts`)
+
+County profiles (`src/data/taiwanCounties.ts`) and historical eras (`src/data/historicalEras.ts`) remain single-source light hex palettes. Components derive theme-aware colors dynamically without duplicating data tables:
+- `adaptAccentColor(hex, theme)`: Preserves in `washi`, warms in `archival`, and lifts HSL lightness to `[0.66, 0.76]` in `nocturne` for WCAG AA contrast.
+- `adaptMapFill(hex, theme)`: Preserves in `washi`, parchment-tints in `archival`, and maps to low-saturation dark cartographic slate `[0.20, 0.27]` in `nocturne`.
+- `adaptOverlayLineColor(hex, theme)`: Ensures sea routes, 土牛紅線, railways, and indigenous trails stay legible across all 3 canvases.
+- `adaptEraPalette(palette, theme)`: Adapts historical map canvas, grid, border, ink, and cartouche highlight colors per theme.
+- **Anti-FOUC & Persistence (`index.html` + `src/context/ThemeContext.tsx`):** Synchronous `<head>` script reads `localStorage.getItem('taiwan-terroir-theme')` or defaults to `archival` before first paint.
 
 ### Typography
 
@@ -40,70 +100,25 @@
 - **English Display Serif:** `Cormorant Garamond`, Georgia, serif
 - **Body / UI Sans:** `Noto Sans TC`, `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, sans-serif
 - **Numeric Discipline:** Apply `font-variant-numeric: tabular-nums` on all years, era spans, counts, and map coordinates.
-- **Google Fonts:** [Cormorant Garamond + Noto Serif TC + Noto Sans TC](https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700;900&display=swap)
-
-#### Modular Type Scale
-
-| Role | Size / Line-Height | Tracking | Font |
-|------|--------------------|----------|------|
-| Masthead H1 | `30px`–`42px` / `1.2` | `0.06em` | `Noto Serif TC` (700) |
-| Section H2 | `20px`–`24px` / `1.3` | `0.04em` | `Noto Serif TC` (600–700) |
-| Card Title H3 | `16px`–`18px` / `1.4` | `0.02em` | `Noto Serif TC` (600) |
-| Body | `14px`–`15px` / `1.65` | `0.01em` | `Noto Sans TC` (400–500) |
-| Metadata / Eyebrow | `11px`–`12px` / `1.4` | `0.14em`–`0.2em` | `Cormorant Garamond` / `Noto Sans TC` |
-
-### Spacing & Radius Tokens
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight icon/label gaps |
-| `--space-sm` | `8px` / `0.5rem` | Inline chip/button gaps |
-| `--space-md` | `16px` / `1rem` | Standard card inner spacing |
-| `--space-lg` | `24px` / `1.5rem` | Panel padding, grid gutters |
-| `--space-xl` | `32px` / `2rem` | Section rhythm |
-| `--space-2xl` | `48px` / `3rem` | Major chapter separation |
-| `--radius-sm` | `4px` | Tags, compact archival badges |
-| `--radius-md` | `8px` | Action buttons, inputs, thumbnails |
-| `--radius-lg` | `12px` | Editorial cards, detail panels, modals |
-| `--radius-pill` | `9999px` | Reserved strictly for filter chips & search input |
-
-### Shadow Depths (Restrained Editorial Elevation)
-
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(29, 42, 35, 0.05)` | Subtle card lift |
-| `--shadow-md` | `0 4px 12px rgba(29, 42, 35, 0.07)` | Sticky detail panel, hovered cards |
-| `--shadow-lg` | `0 12px 28px rgba(29, 42, 35, 0.12)` | Lightbox modal, popovers |
-
----
-
-## Style Guidelines (Swiss Modernism 2.0 × Editorial Atlas)
-
-- **Grid System:** 12-column responsive grid (`max-w-[1380px]`), `7:5` split for interactive map (`lg:col-span-7`) + sticky detail panel (`lg:col-span-5`), followed by structured directory & archival gallery chapters separated by `1px` `--color-sand` hairline rules.
-- **Surface Discipline:** Prefer crisp `1px solid var(--color-sand)` borders over heavy drop shadows. Reserve shadows for sticky/floating surfaces and modals.
-- **Dual-Mode Clarity:** Modern 22-county mode anchors on `--color-forest` + `--color-terracotta`; Historical eras & indigenous archive mode shifts emphasis to `--color-archival` (`#7A5C38`) while keeping the shared Washi paper canvas.
 
 ---
 
 ## Anti-Patterns (Do NOT Use)
 
-- ❌ **Hardcoded hex values in components** — Always reference `@theme` / CSS variables (`bg-washi`, `text-ink`, `border-sand`, etc.)
-- ❌ **Low-contrast accent text** — Never place `#FCF9F3` / `#FFFFFF` small text on `#C85A32`; use `#B34B24`
-- ❌ **Emojis as icons** — Use `lucide-react` SVG icons consistently
-- ❌ **Missing `cursor: pointer`** — All clickable elements (`button`, interactive cards, map regions) must have `cursor-pointer`
-- ❌ **Layout-shifting hovers** — Only scale media inside `overflow-hidden` frames; avoid scaling layout containers
-- ❌ **Invisible focus states** — Preserve `:focus-visible` `2px solid var(--color-forest)` outline
-- ❌ **Ignoring `prefers-reduced-motion`** — Keep `<MotionConfig reducedMotion="user">` and CSS `@media (prefers-reduced-motion: reduce)`
+- ❌ **Hardcoded hex values in `src/components/*.tsx`** — Always reference semantic Tailwind classes (`bg-canvas`, `bg-surface`, `text-fg`, `border-line`, etc.), `var(--theme-*)`, or `themeColors.ts` adapters.
+- ❌ **Static `@theme` instead of `@theme inline`** — Dynamic `[data-theme]` switching with Tailwind opacity modifiers (`bg-surface/85`) requires `@theme inline`.
+- ❌ **Mapping dark media frames to `bg-fg`** — Archival photos and modal scrims must use `bg-media-frame`, `text-on-media`, and `bg-scrim` so they remain dark-framed in both light and dark modes.
+- ❌ **White text on `nocturne` primary/accent buttons** — Always pair filled `bg-primary` with `text-on-primary`, and `bg-accent` / `bg-heritage` / `bg-austronesian` with `text-on-accent`.
+- ❌ **Missing `cursor-pointer` or `:focus-visible`** — Preserve accessible focus rings and pointer cursors across all controls.
 
 ---
 
 ## Pre-Delivery Checklist
 
-- [ ] Zero hardcoded hex colors in `src/components/*.tsx` (all migrated to theme tokens)
-- [ ] All text & badge pairs pass WCAG AA 4.5:1 contrast (`#B34B24` / `#7A5C38` / `#234E3F`)
-- [ ] Consistent `lucide-react` SVG icons; no raw emoji icons
-- [ ] `cursor-pointer` on all interactive controls
-- [ ] Smooth `150–300ms` transitions without layout shift
-- [ ] Visible `:focus-visible` keyboard focus rings
-- [ ] `prefers-reduced-motion` respected across CSS & Framer Motion
-- [ ] Responsive verified at `375px`, `768px`, `1024px`, `1440px` with zero horizontal overflow
+- [x] Zero hardcoded hex colors in `src/components/*.tsx`
+- [x] Semantic token architecture (`@theme inline` + 3 `[data-theme]` blocks) implemented
+- [x] Multi-layer topographic + grain canvas background with canvas-vs-surface contrast
+- [x] All 3 themes (`washi`, `archival`, `nocturne`) pass WCAG AA text & button contrast
+- [x] Dynamic SVG map & data-color adaptation (`src/utils/themeColors.ts`) active
+- [x] `prefers-reduced-motion` and `prefers-color-scheme` + anti-FOUC bootstrap verified
+- [x] `tsc -b && vite build` passes cleanly

@@ -28,6 +28,7 @@ import { HistoricalDetailPanel } from './components/HistoricalDetailPanel';
 import { HistoricalEraIndex } from './components/HistoricalEraIndex';
 import { IndigenousArchiveGallery } from './components/IndigenousArchiveGallery';
 import { ArchivalLightboxModal } from './components/ArchivalLightboxModal';
+import { ThemeProvider } from './context/ThemeContext';
 
 export function App() {
   const [selectedEra, setSelectedEra] = useState<TimelineEraId>('modern');
@@ -233,41 +234,49 @@ export function App() {
   }, [isModern, lockedCountyId, lockedHistoricalRegionId, lightboxState]);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="washi-grain min-h-screen flex flex-col">
-        <EditorialHeader
-          selectedEra={selectedEra}
-          onSelectEra={handleSelectEra}
-          selectedRegion={selectedRegion}
-          onSelectRegion={setSelectedRegion}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          matchedCount={matchingCounties.length}
-          totalCount={TAIWAN_COUNTIES.length}
-        />
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <div className="relative min-h-screen flex flex-col">
+          {/* Multi-layered editorial topographic & paper grain backdrop */}
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div className="terroir-topo absolute inset-0" />
+            <div className="terroir-grain absolute inset-0" />
+          </div>
 
-        <EraTimelineBar selectedEra={selectedEra} onSelectEra={handleSelectEra} />
+          <div className="relative z-10 flex min-h-screen flex-col">
+            <EditorialHeader
+              selectedEra={selectedEra}
+              onSelectEra={handleSelectEra}
+              selectedRegion={selectedRegion}
+              onSelectRegion={setSelectedRegion}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              matchedCount={matchingCounties.length}
+              totalCount={TAIWAN_COUNTIES.length}
+            />
 
-        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
-          {isModern ? (
-            <>
-              {hasActiveFilter && matchingCounties.length === 0 && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-terracotta/40 bg-ivory px-4 py-3 text-sm text-ink">
-                  <span>
-                    找不到符合「<strong className="text-terracotta">{searchQuery}</strong>」的縣市或特產。
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setSelectedRegion('all');
-                    }}
-                    className="cursor-pointer rounded-lg border border-sand bg-washi px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-forest"
-                  >
-                    重設篩選條件
-                  </button>
-                </div>
-              )}
+            <EraTimelineBar selectedEra={selectedEra} onSelectEra={handleSelectEra} />
+
+            <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+              {isModern ? (
+                <>
+                  {hasActiveFilter && matchingCounties.length === 0 && (
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/40 bg-surface px-4 py-3 text-sm text-fg">
+                      <span>
+                        找不到符合「<strong className="text-accent">{searchQuery}</strong>」的縣市或特產。
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setSelectedRegion('all');
+                        }}
+                        className="cursor-pointer rounded-lg border border-line bg-surface-subtle px-3 py-1 text-xs font-medium text-fg transition-colors hover:border-primary"
+                      >
+                        重設篩選條件
+                      </button>
+                    </div>
+                  )}
 
               <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
                 <div className="lg:col-span-7">
@@ -395,18 +404,20 @@ export function App() {
           }}
         />
 
-        <footer className="mt-10 border-t border-sand bg-ivory/70 py-6">
-          <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-2 px-4 text-xs text-ink-muted sm:flex-row sm:items-center sm:px-8 lg:px-10">
-            <p className="font-serif-editorial text-ink">
-              島嶼風土誌 · 南島原鄉・台灣歷史疆域與二十二縣市特產視覺圖鑑
-            </p>
-            <p>
-              行政區界線源自內政部（taiwan-atlas TopoJSON）｜古地圖與公眾領域歷史影像參考國立臺灣博物館、荷蘭國家檔案館、東京大學綜合研究博物館與 Wikimedia Commons
-            </p>
+            <footer className="mt-10 border-t border-line bg-surface/75 py-6 backdrop-blur-xs">
+              <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-2 px-4 text-xs text-fg-muted sm:flex-row sm:items-center sm:px-8 lg:px-10">
+                <p className="font-serif-editorial text-fg">
+                  島嶼風土誌 · 南島原鄉・台灣歷史疆域與二十二縣市特產視覺圖鑑
+                </p>
+                <p>
+                  行政區界線源自內政部（taiwan-atlas TopoJSON）｜古地圖與公眾領域歷史影像參考國立臺灣博物館、荷蘭國家檔案館、東京大學綜合研究博物館與 Wikimedia Commons
+                </p>
+              </div>
+            </footer>
           </div>
-        </footer>
-      </div>
-    </MotionConfig>
+        </div>
+      </MotionConfig>
+    </ThemeProvider>
   );
 }
 

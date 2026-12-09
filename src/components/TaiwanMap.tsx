@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock, Sparkles } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { adaptAccentColor, adaptMapFill } from '../utils/themeColors';
 import {
   MAP_HEIGHT,
   MAP_VIEWBOX,
@@ -44,6 +46,8 @@ export function TaiwanMap({
   onToggleLockCounty,
   onClearLock,
 }: TaiwanMapProps) {
+  const { theme } = useTheme();
+
   // Render order in SVG controls z-order: non-active first, locked second-to-last, hovered LAST.
   const orderedShapes = useMemo(() => {
     const base: CountyGeoShape[] = [];
@@ -90,16 +94,16 @@ export function TaiwanMap({
   return (
     <section
       aria-label="台灣二十二縣市互動風土地圖"
-      className="relative flex flex-col justify-between rounded-xl border border-sand bg-ivory p-4 shadow-editorial-sm sm:p-6"
+      className="relative flex flex-col justify-between rounded-xl border border-line bg-surface p-4 shadow-editorial-sm sm:p-6"
     >
       {/* Top Map Caption */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
         <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-terracotta" aria-hidden="true" />
-          <span className="font-medium tracking-[0.08em] text-ink">
+          <span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+          <span className="font-medium tracking-[0.08em] text-fg">
             FORMOSA INTERACTIVE ATLAS
           </span>
-          <span className="hidden text-sand sm:inline">·</span>
+          <span className="hidden text-line sm:inline">·</span>
           <span className="hidden sm:inline">內政部行政區界線</span>
         </div>
 
@@ -108,7 +112,7 @@ export function TaiwanMap({
             <button
               type="button"
               onClick={onClearLock}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-terracotta/40 bg-terracotta/10 px-2.5 py-1 text-[11px] font-medium text-terracotta transition-colors hover:bg-terracotta/20"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-medium text-accent transition-colors hover:bg-accent/20"
             >
               <Lock className="h-3 w-3" aria-hidden="true" />
               <span>已鎖定縣市 · 點此解除</span>
@@ -136,24 +140,49 @@ export function TaiwanMap({
           <defs>
             {/* Warm editorial elevation shadow for hovered county */}
             <filter id="county-float-shadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="8" stdDeviation="5.5" floodColor="#1D2A23" floodOpacity="0.28" />
+              <feDropShadow
+                dx="0"
+                dy="8"
+                stdDeviation="5.5"
+                floodColor="var(--theme-map-shadow-float)"
+                floodOpacity="0.28"
+              />
             </filter>
             <filter id="county-lock-shadow" x="-25%" y="-25%" width="150%" height="150%">
-              <feDropShadow dx="0" dy="4" stdDeviation="3.2" floodColor="#234E3F" floodOpacity="0.2" />
+              <feDropShadow
+                dx="0"
+                dy="4"
+                stdDeviation="3.2"
+                floodColor="var(--theme-map-shadow-lock)"
+                floodOpacity="0.22"
+              />
             </filter>
             {/* Subtle diagonal hatch for sea/grid background */}
             <pattern id="sea-grid" width="28" height="28" patternUnits="userSpaceOnUse">
               <path
                 d="M 28 0 L 0 0 0 28"
                 fill="none"
-                stroke="#DDD4C4"
+                stroke="var(--theme-map-grid)"
                 strokeWidth="0.45"
-                strokeOpacity="0.45"
+                strokeOpacity="0.55"
               />
             </pattern>
           </defs>
 
-          {/* Subtle Editorial Grid Backdrop */}
+          {/* Subtle Editorial Sea & Grid Backdrop */}
+          <rect
+            x="6"
+            y="-6"
+            width="453"
+            height="618"
+            rx="14"
+            fill="var(--theme-map-sea)"
+            stroke="var(--theme-line)"
+            strokeWidth="0.9"
+            onClick={() => {
+              if (lockedCountyId) onClearLock();
+            }}
+          />
           <rect
             x="6"
             y="-6"
@@ -161,12 +190,7 @@ export function TaiwanMap({
             height="618"
             rx="14"
             fill="url(#sea-grid)"
-            stroke="#DDD4C4"
-            strokeWidth="0.8"
-            strokeOpacity="0.65"
-            onClick={() => {
-              if (lockedCountyId) onClearLock();
-            }}
+            className="pointer-events-none"
           />
 
           {/* Tropic of Cancer (23.5°N) Editorial Reference Line */}
@@ -176,16 +200,16 @@ export function TaiwanMap({
               y1={TROPIC_OF_CANCER_Y}
               x2="448"
               y2={TROPIC_OF_CANCER_Y}
-              stroke="#C85A32"
+              stroke="var(--theme-accent-decorative)"
               strokeWidth="0.85"
               strokeDasharray="4 4"
-              strokeOpacity="0.55"
+              strokeOpacity="0.6"
             />
             <text
               x="442"
               y={TROPIC_OF_CANCER_Y - 6}
               textAnchor="end"
-              fill="#C85A32"
+              fill="var(--theme-accent-decorative)"
               fontSize="8.5"
               letterSpacing="0.08em"
               fontFamily="Cormorant Garamond, Noto Sans TC, serif"
@@ -195,16 +219,16 @@ export function TaiwanMap({
           </g>
 
           {/* Minimal Editorial Compass Rose (top-right) */}
-          <g className="pointer-events-none" transform="translate(418, 22)" opacity="0.65">
-            <circle cx="0" cy="0" r="14" fill="none" stroke="#546258" strokeWidth="0.7" />
-            <path d="M0 -18 L3 -4 L0 -7 L-3 -4 Z" fill="#C85A32" />
-            <path d="M0 18 L2.5 5 L0 7 L-2.5 5 Z" fill="#546258" opacity="0.5" />
-            <line x1="-16" y1="0" x2="16" y2="0" stroke="#546258" strokeWidth="0.6" opacity="0.5" />
+          <g className="pointer-events-none" transform="translate(418, 22)" opacity="0.68">
+            <circle cx="0" cy="0" r="14" fill="none" stroke="var(--theme-fg-muted)" strokeWidth="0.7" />
+            <path d="M0 -18 L3 -4 L0 -7 L-3 -4 Z" fill="var(--theme-accent-decorative)" />
+            <path d="M0 18 L2.5 5 L0 7 L-2.5 5 Z" fill="var(--theme-fg-muted)" opacity="0.5" />
+            <line x1="-16" y1="0" x2="16" y2="0" stroke="var(--theme-fg-muted)" strokeWidth="0.6" opacity="0.5" />
             <text
               x="0"
               y="-20"
               textAnchor="middle"
-              fill="#1D2A23"
+              fill="var(--theme-fg)"
               fontSize="8"
               fontWeight="600"
               fontFamily="Cormorant Garamond, serif"
@@ -221,9 +245,9 @@ export function TaiwanMap({
                 <g key={border.id}>
                   <path
                     d={border.pathD}
-                    fill="#F7F3EB"
-                    fillOpacity="0.55"
-                    stroke="#A69B88"
+                    fill="var(--theme-map-inset-bg)"
+                    fillOpacity="0.62"
+                    stroke="var(--theme-map-inset-stroke)"
                     strokeWidth="0.9"
                     strokeDasharray={border.level === 'TOWN' ? '2 2' : '4 3'}
                   />
@@ -231,7 +255,7 @@ export function TaiwanMap({
                     <text
                       x={info.labelX}
                       y={info.labelY}
-                      fill="#546258"
+                      fill="var(--theme-fg-muted)"
                       fontSize="9"
                       fontWeight="500"
                       letterSpacing="0.06em"
@@ -253,13 +277,12 @@ export function TaiwanMap({
             const [cx, cy] = shape.bboxCenter;
             const hitBox = INSET_HIT_AREAS[shape.profile.moiName];
 
-            const fillColor = isHovered
-              ? shape.profile.accentColor
-              : isLocked
-                ? shape.profile.accentColor
-                : hasActiveFilter && isMatched
-                  ? '#C9D8CD'
-                  : shape.profile.mapFill;
+            const adaptedAccent = adaptAccentColor(shape.profile.accentColor, theme);
+            const fillColor = isHovered || isLocked
+              ? adaptedAccent
+              : hasActiveFilter && isMatched
+                ? 'var(--theme-map-match-fill)'
+                : adaptMapFill(shape.profile.mapFill, theme);
 
             const fillOpacity =
               isHovered || isLocked
@@ -269,7 +292,9 @@ export function TaiwanMap({
                   : 1;
 
             const strokeColor =
-              isHovered || isLocked ? '#FCF9F3' : '#546258';
+              isHovered || isLocked
+                ? 'var(--theme-map-active-stroke)'
+                : 'var(--theme-map-stroke)';
 
             const strokeWidth = isHovered ? 1.55 : isLocked ? 1.35 : 0.72;
 
@@ -368,8 +393,8 @@ export function TaiwanMap({
                   textAnchor="middle"
                   fontSize="7.5"
                   fontWeight={isActive ? '700' : '500'}
-                  fill={isActive ? '#FCF9F3' : '#1D2A23'}
-                  opacity={isActive ? 1 : 0.7}
+                  fill={isActive ? 'var(--theme-on-accent)' : 'var(--theme-fg)'}
+                  opacity={isActive ? 1 : 0.72}
                 >
                   {city.shortLabel}
                 </text>
@@ -388,38 +413,38 @@ export function TaiwanMap({
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={tooltipStyle}
-              className="pointer-events-none absolute z-30 hidden w-60 rounded-xl border border-sand bg-ivory/95 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
+              className="pointer-events-none absolute z-30 hidden w-60 rounded-xl border border-line bg-surface/95 p-3.5 shadow-editorial-md backdrop-blur-md md:block"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="block text-[10px] font-medium tracking-[0.14em] text-ink-muted uppercase">
+                  <span className="block text-[10px] font-medium tracking-[0.14em] text-fg-muted uppercase">
                     {hoveredShape.profile.regionLabel}
                   </span>
-                  <h3 className="mt-0.5 font-serif-editorial text-lg font-bold text-ink">
+                  <h3 className="mt-0.5 font-serif-editorial text-lg font-bold text-fg">
                     {hoveredShape.profile.displayName}
                   </h3>
                 </div>
                 <StampBadge
                   text={hoveredShape.profile.stampText}
-                  color={hoveredShape.profile.accentColor}
+                  color={adaptAccentColor(hoveredShape.profile.accentColor, theme)}
                   size="sm"
                 />
               </div>
 
-              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-muted">
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-fg-muted">
                 {hoveredShape.profile.tagline}
               </p>
 
-              <div className="mt-2.5 border-t border-sand/70 pt-2">
-                <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold tracking-[0.08em] text-forest">
-                  <Sparkles className="h-3 w-3 text-terracotta" aria-hidden="true" />
+              <div className="mt-2.5 border-t border-line/70 pt-2">
+                <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold tracking-[0.08em] text-primary">
+                  <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
                   <span>代表特產</span>
                 </div>
                 <ul className="flex flex-wrap gap-1">
                   {hoveredShape.profile.specialties.map((item) => (
                     <li
                       key={item.name}
-                      className="rounded border border-sand bg-washi px-1.5 py-0.5 text-[11px] font-medium text-ink"
+                      className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-fg"
                     >
                       {item.name}
                     </li>
@@ -432,24 +457,24 @@ export function TaiwanMap({
       </div>
 
       {/* Bottom Legend Bar */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-sand/80 pt-3 text-[11px] text-ink-muted">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line/80 pt-3 text-[11px] text-fg-muted">
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block h-2.5 w-2.5 rounded-sm border border-ink-muted/50"
-              style={{ backgroundColor: '#E1E5DA' }}
+              className="inline-block h-2.5 w-2.5 rounded-sm border border-fg-muted/50"
+              style={{ backgroundColor: 'var(--theme-map-legend-base)' }}
             />
             一般縣市
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-terracotta" />
+            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-accent" />
             上浮焦點 / 鎖定中
           </span>
           {hasActiveFilter && (
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="inline-block h-2.5 w-2.5 rounded-sm border border-forest/50"
-                style={{ backgroundColor: '#C9D8CD' }}
+                className="inline-block h-2.5 w-2.5 rounded-sm border border-primary/50"
+                style={{ backgroundColor: 'var(--theme-map-match-fill)' }}
               />
               篩選符合
             </span>
